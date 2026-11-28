@@ -39,9 +39,9 @@ cmd_test() {
                 _test_help
                 return 0
                 ;;
-            --vllm|--ninfer|--ollama|--rag)
+            --vllm|--ninfer|--llama|--ollama|--rag)
                 if [[ ${service_count} -gt 0 ]]; then
-                    echo -e "${RED}Choose one service flag only: --vllm | --ninfer | --ollama | --rag${RESET}"
+                    echo -e "${RED}Choose one service flag only: --vllm | --ninfer | --llama | --ollama | --rag${RESET}"
                     return 1
                 fi
                 service="${1#--}"
@@ -71,13 +71,16 @@ cmd_test() {
 
     # Without an explicit flag, follow the sole running primary inference backend.
     if [[ ${service_count} -eq 0 ]]; then
-        local vllm_running=false ninfer_running=false
-        [[ -n "$(_container_running vllm 2>/dev/null || true)" ]] && vllm_running=true
-        [[ -n "$(_container_running ninfer 2>/dev/null || true)" ]] && ninfer_running=true
-        if [[ "${vllm_running}" == true && "${ninfer_running}" == false ]]; then
-            service="vllm"
-        elif [[ "${ninfer_running}" == true && "${vllm_running}" == false ]]; then
-            service="ninfer"
+        local backend
+        local -a primary=()
+        for backend in vllm ninfer llama; do
+            [[ -n "$(_container_running "$backend" 2>/dev/null || true)" ]] && primary+=("$backend")
+        done
+        if [[ ${#primary[@]} -eq 1 ]]; then
+            service="${primary[0]}"
+        elif [[ ${#primary[@]} -gt 1 ]]; then
+            echo "Multiple primary backends running; select --vllm, --ninfer, or --llama." >&2
+            return 1
         fi
     fi
 
@@ -128,7 +131,7 @@ _test_help() {
     echo -e "    ${CYAN}chunk${RESET}                             ${DIM}stream raw JSONL chunks${RESET}"
     echo -e "    ${CYAN}vision${RESET} ${CYAN}<img_path>${RESET}                 ${DIM}vision inference test${RESET}"
     echo ""
-    echo -e "    ${YELLOW_SOFT}--vllm${RESET} | ${YELLOW_SOFT}--ninfer${RESET} | ${YELLOW_SOFT}--ollama${RESET} | ${YELLOW_SOFT}--rag${RESET}  ${DIM}service target (auto-detects sole primary backend)${RESET}"
+    echo -e "    ${YELLOW_SOFT}--vllm${RESET} | ${YELLOW_SOFT}--ninfer${RESET} | ${YELLOW_SOFT}--llama${RESET} | ${YELLOW_SOFT}--ollama${RESET} | ${YELLOW_SOFT}--rag${RESET}  ${DIM}service target (auto-detects sole primary backend)${RESET}"
     echo -e "    ${YELLOW_SOFT}--thinking${RESET}                        ${DIM}pass enable_thinking to the model${RESET}"
     echo -e "    ${YELLOW_SOFT}--help${RESET}                            ${DIM}show this help${RESET}"
     echo ""

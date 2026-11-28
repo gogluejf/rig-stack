@@ -59,9 +59,10 @@ All services are exposed under a single Traefik gateway on port 80, or with TLS 
 
 | Component | Stack | Route |
 |---|---|---|
+| GGUF inference | llama.cpp (PrismML Bonsai) | `/llama/v1` |
 | LLM inference | vLLM (Blackwell/sm_120 build) | `/vllm/v1` |
 | Specialized RTX 5090 inference | NInfer (pinned CUDA 13.1 build) | `/ninfer/v1` |
-| Active primary inference | vLLM or NInfer | `/inference/v1` |
+| Active primary inference | vLLM, NInfer or llama.cpp | `/inference/v1` |
 | Image/Video generation | ComfyUI (GPU + CPU) | `/comfy` |
 | Utility models | Ollama (CPU/GPU) | `/ollama/v1/` |
 | RAG API | FastAPI + Qdrant | `/rag/v1` |
@@ -106,6 +107,21 @@ rig serve qwen3-6-27b-nvfp4
 ```
 
 The vLLM endpoint is live at `https://localhost/vllm/v1`.
+
+### Bonsai 2.5 / llama.cpp
+
+Bonsai's GGUF and vision projector are included in `rig models init --minimal`.
+
+```bash
+rig llama bonsai-2.5-27b
+rig status --llama
+rig test prompt --llama
+rig benchmark llama --type completion
+```
+
+The preset uses a 64K context and one request slot. Stop vLLM/NInfer before
+starting llama; ComfyUI can stay running if the workloads fit in VRAM.
+See [llama.cpp setup and memory notes](services/llama/README.md).
 
 ### NInfer on RTX 5090
 
@@ -389,7 +405,6 @@ The GPU builds target Blackwell/sm_120 (RTX 5090). For other NVIDIA GPUs, expect
 - **Agent Gateway** — evolve the RAG endpoint into a full server-side agent: web search, Python sandbox, dynamic knowledge base, and persistent LLM memory
 - **MCP server** — expose your private AI cloud as an MCP tool layer, pluggable into any MCP-compatible client
 - **SGLang support** — add SGLang as an alternative inference backend alongside vLLM
-- **llama.cpp support** — cover quantized formats not yet supported by vLLM
 - **ComfyUI workflows** — manage and trigger workflows via `rig comfy workflow`
 - **API key authentication** — optional key-based auth for external access with zero overhead on localhost
 - **Broader GPU support** — extend nightly PyTorch builds beyond Blackwell / RTX 50xx

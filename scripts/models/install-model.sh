@@ -63,7 +63,7 @@ if [[ "${TYPE}" == "hf" ]]; then
         # Wait for container to appear and packages to finish installing
         local_attempts=0
         until docker ps --format '{{.Names}}' 2>/dev/null | grep -q '^rig-hf$'; do
-            (( local_attempts++ ))
+            local_attempts=$((local_attempts + 1))
             [[ ${local_attempts} -ge 30 ]] && { echo -e "${RED}rig-hf failed to start${RESET}"; exit 1; }
             sleep 1
         done
@@ -80,7 +80,7 @@ if [[ "${TYPE}" == "hf" ]]; then
     # `huggingface-cli`. Wait briefly for either command to become available.
     cli_attempts=0
     until docker exec rig-hf sh -lc 'command -v hf >/dev/null 2>&1 || command -v huggingface-cli >/dev/null 2>&1'; do
-        (( cli_attempts++ ))
+        cli_attempts=$((cli_attempts + 1))
         [[ ${cli_attempts} -ge 30 ]] && {
             echo -e "${RED}HF CLI not found in rig-hf (neither 'hf' nor 'huggingface-cli').${RESET}"
             echo -e "  Recreate downloader service: ${BOLD}rig infra stop hf && rig infra start hf${RESET}"
@@ -153,7 +153,7 @@ if [[ "${TYPE}" == "comfy" ]]; then
         docker compose -f "${ROOT_DIR}/compose.yaml" --profile hf up -d hf
         local_attempts=0
         until docker ps --format '{{.Names}}' 2>/dev/null | grep -q '^rig-hf$'; do
-            (( local_attempts++ ))
+            local_attempts=$((local_attempts + 1))
             [[ ${local_attempts} -ge 30 ]] && { echo -e "${RED}rig-hf failed to start${RESET}"; exit 1; }
             sleep 1
         done
@@ -162,7 +162,7 @@ if [[ "${TYPE}" == "comfy" ]]; then
 
     cli_attempts=0
     until docker exec rig-hf sh -lc 'command -v hf >/dev/null 2>&1 || command -v huggingface-cli >/dev/null 2>&1'; do
-        (( cli_attempts++ ))
+        cli_attempts=$((cli_attempts + 1))
         [[ ${cli_attempts} -ge 30 ]] && {
             echo -e "${RED}HF CLI not found in rig-hf.${RESET}"
             exit 1

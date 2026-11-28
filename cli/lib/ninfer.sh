@@ -129,6 +129,7 @@ _ninfer_start() {
 
     # Only now disturb a working vLLM server.
     _stop_vllm_containers
+    _stop_llama_container
     set_active_preset ninfer "${preset_file}"
 
     echo -e "${CYAN}Starting NInfer with preset '${preset_name}'...${RESET}"

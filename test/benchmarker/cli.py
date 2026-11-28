@@ -53,6 +53,8 @@ _UNSUPPORTED = {"comfyui"}
 # Static service → API path mapping (mirrors avail.sh _endpoint)
 _ENDPOINTS: dict[str, str] = {
     "vllm":    "/vllm/v1",
+    "ninfer":  "/ninfer/v1",
+    "llama":   "/llama/v1",
     "ollama":  "/ollama/v1",
     "rag":     "/rag/v1",
     "comfyui": "/comfy",

@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Single prompt: get a clean, complete response (no streaming)
-# Run: ./test/prompt.sh [--service vllm|ninfer|ollama|rag] [--thinking] [optional custom prompt]
+# Run: ./test/prompt.sh [--service vllm|ninfer|llama|ollama|rag] [--thinking] [optional custom prompt]
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 source "${SCRIPT_DIR}/curl/common.sh"

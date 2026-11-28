@@ -67,3 +67,8 @@ _follow_container_logs() {
 rig_compose() {
     docker compose --file "${RIG_ROOT}/compose.yaml" --env-file "${RIG_ROOT}/.env" "$@"
 }
+
+# Stop llama.cpp without changing preset state.
+_stop_llama_container() {
+    rig_compose --profile llama stop llama
+}

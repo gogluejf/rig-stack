@@ -313,6 +313,8 @@ _models_init() {
 
     minimal_hf() {
         echo -e "\n${BOLD}── HF models ─────────────────────────────────────${RESET}"
+        _install hf prism-ml/Ternary-Bonsai-2.5-27B-GGUF Ternary-Bonsai-2.5-27B-PTQ1_0-mtp.gguf
+        _install hf prism-ml/Ternary-Bonsai-2.5-27B-GGUF Ternary-Bonsai-2.5-27B-mmproj-Q8_0.gguf
         _install hf neroued/Qwen3.8-27B-nvfp4-NInfer qwen3_8_27b_nvfp4.ninfer
         _install hf unsloth/Qwen3.8-27B-NVFP4
         _install hf sakamakismile/Qwen3.6-35B-A3B-NVFP4

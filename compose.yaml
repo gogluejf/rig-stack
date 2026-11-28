@@ -1,7 +1,7 @@
 # rig-stack — Docker Compose
 #
 # All services are profile-gated. Only what you start runs.
-# Profiles: vllm, ninfer, comfyui, comfyui-cpu, ollama, rag, observability, hf
+# Profiles: vllm, ninfer, llama, comfyui, comfyui-cpu, ollama, rag, observability, hf
 #
 # Traefik always runs as the unified gateway.
 #
@@ -120,6 +120,40 @@ services:
       - "traefik.http.middlewares.ninfer-strip.stripprefix.prefixes=/ninfer"
       - "traefik.http.routers.ninfer.middlewares=ninfer-strip"
       - "traefik.http.services.ninfer.loadbalancer.server.port=8080"
+    logging: *default-logging
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8080/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 90s
+
+  # ── llama.cpp (PrismML Bonsai / GGUF) ───────────────────────────────────
+  llama:
+    build:
+      context: ./services/llama
+      dockerfile: Dockerfile
+    image: rig-llama:latest
+    container_name: rig-llama
+    profiles: [llama]
+    restart: unless-stopped
+    <<: *gpu-runtime
+    ports:
+      - "127.0.0.1:${LLAMA_PORT:-8082}:8080"
+    env_file:
+      - .env
+    volumes:
+      - ./.preset.active.llama:/preset/llama.sh:ro
+      - ${MODELS_ROOT}:/models:ro
+      - ${DATA_ROOT}/logs/llama:/logs
+    networks:
+      - rig-net
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.llama.rule=PathPrefix(`/llama`)"
+      - "traefik.http.middlewares.llama-strip.stripprefix.prefixes=/llama"
+      - "traefik.http.routers.llama.middlewares=llama-strip"
+      - "traefik.http.services.llama.loadbalancer.server.port=8080"
     logging: *default-logging
     healthcheck:
       test: ["CMD", "curl", "-f", "http://localhost:8080/health"]

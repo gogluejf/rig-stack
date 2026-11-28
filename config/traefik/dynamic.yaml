@@ -58,6 +58,11 @@ http:
         prefixes:
           - /ninfer
 
+    llama-strip:
+      stripPrefix:
+        prefixes:
+          - /llama
+
     inference-strip:
       stripPrefix:
         prefixes:
@@ -74,6 +79,15 @@ http:
       middlewares:
         - ninfer-strip
       service: ninfer
+      entryPoints:
+        - web
+        - websecure
+
+    llama:
+      rule: "PathPrefix(`/llama`)"
+      middlewares:
+        - llama-strip
+      service: llama
       entryPoints:
         - web
         - websecure
@@ -150,6 +164,15 @@ http:
         servers:
           - url: "http://rig-ninfer:8080"
 
+    llama:
+      loadBalancer:
+        healthCheck:
+          path: /health
+          interval: "10s"
+          timeout: "3s"
+        servers:
+          - url: "http://rig-llama:8080"
+
     inference:
       loadBalancer:
         healthCheck:
@@ -159,6 +182,7 @@ http:
         servers:
           - url: "http://rig-vllm:8000"
           - url: "http://rig-ninfer:8080"
+          - url: "http://rig-llama:8080"
 
     vllm:
       loadBalancer:

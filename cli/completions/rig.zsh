@@ -49,6 +49,7 @@ _rig_commands() {
     local -a cmds=(
         'serve:Start vLLM inference server'
         'ninfer:Manage RTX 5090 NInfer serving'
+        'llama:Manage llama.cpp GGUF serving'
         'comfy:Manage ComfyUI image generation'
         'ollama:Manage Ollama (local models)'
         'rag:Manage RAG API and Qdrant'
@@ -77,6 +78,7 @@ _rig_test() {
     local -a flags=(
         '--vllm[Target vLLM]'
         '--ninfer[Target NInfer]'
+        '--llama[Target llama.cpp]'
         '--ollama[Target Ollama]'
         '--rag[Target RAG]'
         '--thinking[Enable model thinking]'
@@ -155,7 +157,7 @@ _rig_benchmark() {
 
     if [[ "${words[2]}" == "logs" ]]; then
         if [[ "${words[CURRENT-1]}" == "--service" ]]; then
-            _values 'service' vllm ninfer ollama rag
+            _values 'service' vllm ninfer llama ollama rag
         else
             _values 'logs flags' '--service[Filter log by service name]'
         fi
@@ -239,6 +241,37 @@ _rig_ninfer() {
                 _describe 'preset subcommand' preset_subcmds
             elif [[ "${words[2]}" == "set" || "${words[2]}" == "show" ]]; then
                 _rig_complete_presets ninfer
+            fi
+        fi
+        ;;
+    esac
+}
+
+_rig_llama() {
+    local -a subcmds=(
+        'start:Start llama.cpp with a preset'
+        'stop:Stop llama.cpp'
+        'logs:Follow llama.cpp logs'
+        'preset:Manage llama.cpp presets'
+    )
+    _arguments -C \
+        '--help[Show help]' \
+        '1: :->arg1' \
+        '*:: :->args'
+    case "${state}" in
+    arg1)
+        _describe 'subcommand' subcmds
+        _rig_complete_presets llama
+        ;;
+    args)
+        if [[ "${words[1]}" == "start" ]]; then
+            _rig_complete_presets llama
+        elif [[ "${words[1]}" == "preset" ]]; then
+            local -a preset_subcmds=('list:List presets' 'set:Set active preset' 'show:Show preset')
+            if (( CURRENT == 3 )); then
+                _describe 'preset subcommand' preset_subcmds
+            elif [[ "${words[2]}" == "set" || "${words[2]}" == "show" ]]; then
+                _rig_complete_presets llama
             fi
         fi
         ;;
@@ -452,6 +485,7 @@ _rig() {
         case "${words[1]}" in
         serve)   _rig_serve ;;
         ninfer)  _rig_ninfer ;;
+        llama)   _rig_llama ;;
         comfy)   _rig_comfy ;;
         ollama)  _rig_ollama ;;
         rag)     _rig_rag ;;
@@ -460,7 +494,7 @@ _rig() {
         benchmark) _rig_benchmark ;;
         test)    _rig_test ;;
         status)
-            _arguments '--vllm[Detailed vLLM view]' '--ninfer[Detailed NInfer view]' '--ollama[Detailed Ollama view]' '--comfy[Detailed ComfyUI view]' '--rag[Detailed RAG view]' '--help[Show help]'
+            _arguments '--vllm[Detailed vLLM view]' '--ninfer[Detailed NInfer view]' '--llama[Detailed llama.cpp view]' '--ollama[Detailed Ollama view]' '--comfy[Detailed ComfyUI view]' '--rag[Detailed RAG view]' '--help[Show help]'
             ;;
         stats) ;;
 

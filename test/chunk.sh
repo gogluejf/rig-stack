@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Stream mode: see every raw JSONL chunk as the model generates
-# Run: ./test/chunk.sh [--service vllm|ninfer|ollama|rag] [--thinking] [optional custom prompt]
+# Run: ./test/chunk.sh [--service vllm|ninfer|llama|ollama|rag] [--thinking] [optional custom prompt]
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 source "${SCRIPT_DIR}/curl/common.sh"

@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Interactive chat: see the full conversation flow (system → user → assistant)
-# Run: ./test/chat.sh [--service vllm|ninfer|ollama|rag] [--thinking]
+# Run: ./test/chat.sh [--service vllm|ninfer|llama|ollama|rag] [--thinking]
 
 set -euo pipefail
 

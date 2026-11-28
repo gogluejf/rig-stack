@@ -69,6 +69,7 @@ create_dirs "${DATA_ROOT}" \
     lora/output \
     logs/vllm \
     logs/ninfer \
+    logs/llama \
     logs/comfyui \
     logs/ollama \
     logs/rag \

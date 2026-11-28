@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Vision analysis: extract 5 dominant elements from an image
-# Run: ./test/vision.sh <image_path> [--service vllm|ninfer|ollama|rag] [--thinking]
+# Run: ./test/vision.sh <image_path> [--service vllm|ninfer|llama|ollama|rag] [--thinking]
 
 set -euo pipefail
 
