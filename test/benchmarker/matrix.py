@@ -36,7 +36,7 @@ class RunSpec:
     service: str
     model:   str
     runtime: str           # "GPU", "CPU", or "-"
-    build:       str           # "stable", "edge", "cpu", or "-"
+    build:       str           # "gpu", "cpu", or "-"
 
     # --- optional ---
     preset_name: str = "-"

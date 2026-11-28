@@ -23,7 +23,7 @@ rig models install Qwen/Qwen-Image-Edit-2511 --type comfy
 ## Start
 
 ```bash
-rig comfy start --edge
+rig comfy start
 ```
 
 ## Workflow file

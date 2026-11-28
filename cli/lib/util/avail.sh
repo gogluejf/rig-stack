@@ -39,11 +39,11 @@ _service_runtime() {
 # _container_avail <service> — returns candidate container names for a service.
 _container_avail() {
     case "${1:-}" in
-        vllm)    printf '%s\n' "rig-vllm-stable" "rig-vllm-edge" ;;
+        vllm)    printf '%s\n' "rig-vllm" ;;
         ninfer)  printf '%s\n' "rig-ninfer" ;;
         ollama)  printf '%s\n' "rig-ollama" ;;
         rag)     printf '%s\n' "rig-rag-api" ;;
-        comfyui) printf '%s\n' "rig-comfyui-stable" "rig-comfyui-edge" "rig-comfyui-cpu" ;;
+        comfyui) printf '%s\n' "rig-comfyui" "rig-comfyui-cpu" ;;
         *) return 1 ;;
     esac
 }
@@ -61,16 +61,15 @@ _container_running() {
     return 1
 }
 
-# _container_build <service> — returns stable|edge|cpu|- from the running container name.
+# _container_build <service> — returns gpu|cpu|specialized|- from the running container name.
 _container_build() {
     local container
     container="$(_container_running "${1:-}" 2>/dev/null || true)"
     case "${container}" in
-        rig-vllm-stable|rig-comfyui-stable) echo "stable" ;;
-        rig-vllm-edge|rig-comfyui-edge)     echo "edge" ;;
-        rig-ninfer)                         echo "specialized" ;;
-        rig-comfyui-cpu)                    echo "cpu" ;;
-        *)                                  echo "-" ;;
+        rig-ninfer)      echo "specialized" ;;
+        rig-comfyui-cpu) echo "cpu" ;;
+        rig-vllm|rig-comfyui) echo "gpu" ;;
+        *)               echo "-" ;;
     esac
 }
 

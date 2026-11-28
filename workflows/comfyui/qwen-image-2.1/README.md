@@ -62,7 +62,7 @@ rig models install Comfy-Org/Qwen-Image-2.1 \
 Qwen-Image 2.1 requires a recent ComfyUI build with native `QwenImage21` support:
 
 ```bash
-rig comfy start --edge
+rig comfy start
 ```
 
 For image editing, replace the example `LoadImage` inputs with your own files. The

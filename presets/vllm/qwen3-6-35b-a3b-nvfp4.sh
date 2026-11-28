@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
-# Preset: qwen3-6-35b-a3b-nvfp4 — Qwen 3.6 35B A3B NVFP4 (single-GPU, edge)
+# Preset: qwen3-6-35b-a3b-nvfp4 — Qwen 3.6 35B A3B NVFP4 (single-GPU)
 # Model:  sakamakismile/Qwen3.6-35B-A3B-NVFP4
 # Use:    High-performance agentic preset with reasoning and tool calling.
-# Tested on: RTX 5090  GPU (single-GPU), vLLM edge
+# Tested on: RTX 5090  GPU (single-GPU), vLLM
 
 VLLM_ARGS=(
   vllm serve /models/hf/sakamakismile/Qwen3.6-35B-A3B-NVFP4

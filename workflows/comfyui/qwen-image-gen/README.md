@@ -23,7 +23,7 @@ rig models install Qwen/Qwen-Image-2512 --type comfy
 ## Start
 
 ```bash
-rig comfy start --edge
+rig comfy start
 ```
 
 ## Workflow file

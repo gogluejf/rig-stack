@@ -22,12 +22,12 @@ rig models install ezioruan/inswapper_128.onnx --file inswapper_128.onnx --type 
 
 - [ComfyUI-ReActor](https://github.com/Gourieff/comfyui-reactor-node) — face swap node
 - Or [ComfyUI FaceFusion](https://github.com/ltdrdata/ComfyUI-Manager) — install via Manager
-- insightface Python package (installed automatically by the edge container)
+- insightface Python package (installed automatically by the GPU container)
 
 ## Start
 
 ```bash
-rig comfy start --edge
+rig comfy start
 ```
 
 ## Workflow file
@@ -45,5 +45,5 @@ Source Image (face to swap in) + Target Image (body/scene)
 ## Notes
 
 - Use responsibly. Face swap technology must only be used with consent.
-- inswapper_128 requires ONNX Runtime — included in edge container
+- inswapper_128 requires ONNX Runtime — included in the GPU container
 - Results improve significantly with GFPGAN post-enhancement enabled

@@ -32,9 +32,9 @@ rig models install <source> --type comfy
 rig models install <source> --file <filename> --type comfy
 
 # 3. Start ComfyUI
-rig comfy start         # default: GPU stable
+rig comfy start         # default: GPU (Blackwell/sm_120)
 # rig comfy start --cpu # lighter workflows / keep GPU free
-# rig comfy start --edge # Blackwell / nightly
+
 
 # 4. Open the UI, load your workflow JSON
 # https://localhost/comfy
@@ -45,4 +45,4 @@ rig comfy start         # default: GPU stable
 Export from ComfyUI: **Save (API format)** → save to `$DATA_ROOT/workflows/comfyui/<name>.json`
 They appear immediately in `rig comfy workflows`.
 
-For heavier workflows such as larger FLUX or multi-node pipelines, prefer GPU stable or GPU edge over CPU mode.
+For heavier workflows such as larger FLUX or multi-node pipelines, prefer the GPU build over CPU mode.

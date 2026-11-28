@@ -173,14 +173,13 @@ _rig_benchmark() {
 # ── Per-command completions ───────────────────────────────────────────────────
 
 _rig_serve() {
-    # rig serve [<preset>|stop|preset] [--edge] [--help]
+    # rig serve [<preset>|stop|preset] [--help]
     local -a subcmds=(
         'stop:Stop vLLM container'
         'logs:Follow logs for the running vLLM container'
         'preset:Manage active preset'
     )
     local -a opts=(
-        '--edge[Use Blackwell/sm_120 edge container]'
         '--help[Show help]'
     )
     _arguments -C \
@@ -247,7 +246,7 @@ _rig_ninfer() {
 }
 
 _rig_comfy() {
-    # rig comfy start [--cpu|--edge] | stop | list | workflows
+    # rig comfy start [--cpu] | stop | list | workflows
     local -a subcmds=(
         'start:Start ComfyUI'
         'stop:Stop ComfyUI container'
@@ -267,8 +266,7 @@ _rig_comfy() {
     args)
         if [[ "${words[1]}" == "start" ]]; then
             _arguments \
-                '--cpu[Use CPU-only container]' \
-                '--edge[Use Blackwell/sm_120 edge container]'
+                '--cpu[Use CPU-only container]'
         fi
         ;;
     esac

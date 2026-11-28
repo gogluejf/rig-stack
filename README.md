@@ -36,8 +36,8 @@ No cloud. No per-token costs. Just fast, secure local inference that unleashes y
 - **Smart GPU/CPU split**
   Place each model on GPU or CPU based on your needs. Optimize your rig for the current workload and switch configurations in one command.
 
-- **Edge GPU builds**
-  Unlock 40–60% more performance on modern GPUs (e.g. RTX 5090) with containerized nightly PyTorch builds. Use stable for compatibility, or switch to edge for maximum throughput.
+- **Native Blackwell builds**
+  Unlock 40–60% more performance on modern GPUs (e.g. RTX 5090) with containerized nightly PyTorch builds targeting sm_120.
 
 - **Built-in RAG**
   `/rag` endpoint powered by Qdrant, ready to plug into apps.
@@ -59,10 +59,10 @@ All services are exposed under a single Traefik gateway on port 80, or with TLS 
 
 | Component | Stack | Route |
 |---|---|---|
-| LLM inference | vLLM (stable + Blackwell-edge) | `/vllm/v1` |
+| LLM inference | vLLM (Blackwell/sm_120 build) | `/vllm/v1` |
 | Specialized RTX 5090 inference | NInfer (pinned CUDA 13.1 build) | `/ninfer/v1` |
 | Active primary inference | vLLM or NInfer | `/inference/v1` |
-| Image/Video generation | ComfyUI (CPU + stable + Blackwell-edge) | `/comfy` |
+| Image/Video generation | ComfyUI (GPU + CPU) | `/comfy` |
 | Utility models | Ollama (CPU/GPU) | `/ollama/v1/` |
 | RAG API | FastAPI + Qdrant | `/rag/v1` |
 | Observability | Langfuse (self-hosted) | `/langfuse` |
@@ -76,7 +76,7 @@ All services are exposed under a single Traefik gateway on port 80, or with TLS 
 - Ubuntu or Debian-family with `OS_FAMILY=debian` in `.env` (Tested on Ubuntu 24.04)
 - 16GB+ RAM (32GB+ recommended for larger models)
 - 2tb+ disk (for models, data, and Docker storage)
-- NVIDIA RTX 5090 (or any NVIDIA GPU ≥ RTX 30xx; Blackwell builds (--edge) require RTX 50xx)
+- NVIDIA RTX 5090 (or any NVIDIA GPU ≥ RTX 30xx; the GPU builds target Blackwell/sm_120 and require RTX 50xx)
 
 ### Package requirements
 - NVIDIA driver ≥ 580
@@ -103,8 +103,6 @@ rig models init --minimal
 
 # 4. Start serving
 rig serve qwen3-6-27b-nvfp4
-# On Blackwell (RTX 50xx)? Squeeze every FLOP out of your card:
-# rig serve qwen3-6-27b-nvfp4 --edge
 ```
 
 The vLLM endpoint is live at `https://localhost/vllm/v1`.
@@ -181,14 +179,14 @@ A single endpoint, multiple services. Traefik routes incoming requests to the ri
 
 | Model | Container | Throughput | KV Cached |
 |---|---|---|---|
-| unsloth/Qwen3.6-27B-NVFP4 | edge | ~125 tok/s | ~170k |
-| Lorbus/Qwen3.6-27B-int4-AutoRound | edge | ~115 tok/s | ~64k |
-| palmfuture/Qwen3.6-35B-A3B-GPTQ-Int4 | edge | ~205 tok/s | ~102k |
-| sakamakismile/Qwen3.6-35B-A3B-NVFP4 | edge | ~180 tok/s | ~115k |
-| GadflyII/GLM-4.7-Flash-NVFP4 | edge | ~165 tok/s | ~144k |
-| sakamakismile/Qwen3.6-27B-NVFP4 | edge | ~60 tok/s | ~53k |
-| Kbenkhaled/Qwen3.5-27B-NVFP4 | edge | ~65 tok/s | ~48k |
-| sakamakismile/Huihui-gemma-4-31B-it-abliterated-v2-NVFP4 | stable | ~55 tok/s | ~18k |
+| unsloth/Qwen3.6-27B-NVFP4 | gpu | ~125 tok/s | ~170k |
+| Lorbus/Qwen3.6-27B-int4-AutoRound | gpu | ~115 tok/s | ~64k |
+| palmfuture/Qwen3.6-35B-A3B-GPTQ-Int4 | gpu | ~205 tok/s | ~102k |
+| sakamakismile/Qwen3.6-35B-A3B-NVFP4 | gpu | ~180 tok/s | ~115k |
+| GadflyII/GLM-4.7-Flash-NVFP4 | gpu | ~165 tok/s | ~144k |
+| sakamakismile/Qwen3.6-27B-NVFP4 | gpu | ~60 tok/s | ~53k |
+| Kbenkhaled/Qwen3.5-27B-NVFP4 | gpu | ~65 tok/s | ~48k |
+| sakamakismile/Huihui-gemma-4-31B-it-abliterated-v2-NVFP4 | gpu | ~55 tok/s | ~18k |
 
 **Ollama** — Gemma, Llama (CPU and GPU offload)
 
@@ -261,12 +259,12 @@ See `presets/README.md` for the full parameter reference.
 
 NInfer is pinned because upstream is young and active. Its Docker build fetches and verifies the exact commit declared by `NINFER_UPSTREAM_COMMIT` in `compose.yaml` and `services/ninfer/Dockerfile`. Users do not need Git submodules or a separate image-build command. Updating the pin requires reviewing upstream changes, changing both declarations, and revalidating the Dockerfile, executable `--help`, server flags, API routes, model compatibility, and runtime memory profile.
 
-## How to rebuild edge images
+## How to rebuild GPU images
 
-Edge images (Blackwell/sm_120) need to be rebuilt when PyTorch nightly or vLLM updates significantly:
+GPU images (Blackwell/sm_120) need to be rebuilt when PyTorch nightly or vLLM updates significantly:
 
 ```bash
-bash scripts/setup/04-build-edge-images.sh
+bash scripts/setup/04-build-gpu-images.sh
 ```
 
 Or to update all images:
@@ -278,14 +276,14 @@ bash scripts/maintenance/update-images.sh
 **Need to rebuild just one image?** You can target any service directly with Docker — useful when you've changed a Dockerfile and don't want to wait for a full rebuild:
 
 ```bash
-# Rebuild only the ComfyUI edge image
-docker build --file services/comfyui/Dockerfile.edge --tag rig-comfyui-edge:latest services/comfyui
+# Rebuild only the ComfyUI GPU image
+docker build --file services/comfyui/Dockerfile --tag rig-comfyui:latest services/comfyui
 
-# Rebuild only the vLLM edge image
-docker build --file services/vllm/Dockerfile.edge --tag rig-vllm-edge:latest services/vllm
+# Rebuild only the vLLM GPU image
+docker build --file services/vllm/Dockerfile --tag rig-vllm:latest services/vllm
 ```
 
-The tag must match exactly — that's how `rig comfy start --edge` and `rig serve ... --edge` find the image.
+The tag must match exactly — that's how `rig comfy start` and `rig serve` find the image.
 
 ---
 
@@ -343,6 +341,8 @@ config/traefik/certs/local.key
 docker compose restart traefik
 ```
 
+Note: Traefik reads `config/traefik/dynamic.yaml` only at startup — restart it after editing.
+
 ---
 
 ## Storage layout
@@ -380,7 +380,7 @@ Run `bash scripts/setup/00-init-dirs.sh` to create the subdirectory tree at the 
 | `OS_FAMILY` | `ubuntu`, `debian` | Apt codename resolution in setup scripts |
 | `OS_VERSION` | `24.04`, `22.04`, etc. | Apt codename resolution |
 
-For non-Blackwell GPUs, use `rig serve <preset>` (stable container) — the edge container is only needed for sm_120 (RTX 5090).
+The GPU builds target Blackwell/sm_120 (RTX 5090). For other NVIDIA GPUs, expect fallback kernels with reduced throughput.
 
 ---
 
@@ -392,7 +392,7 @@ For non-Blackwell GPUs, use `rig serve <preset>` (stable container) — the edge
 - **llama.cpp support** — cover quantized formats not yet supported by vLLM
 - **ComfyUI workflows** — manage and trigger workflows via `rig comfy workflow`
 - **API key authentication** — optional key-based auth for external access with zero overhead on localhost
-- **Broader edge support** — extend nightly PyTorch builds beyond Blackwell / RTX 50xx
+- **Broader GPU support** — extend nightly PyTorch builds beyond Blackwell / RTX 50xx
 - **Multi-distro support** — expand the installer beyond Debian/Ubuntu
 - **Model metadata endpoint** — a gateway route that surfaces model capabilities and descriptions dynamically
 

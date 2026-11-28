@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
-# Preset: gemma4-31b-abliterated-nvfp4 — Gemma 4 31B abliterated NVFP4 (single-GPU, edge)
+# Preset: gemma4-31b-abliterated-nvfp4 — Gemma 4 31B abliterated NVFP4 (single-GPU)
 # Model:  sakamakismile/Huihui-gemma-4-31B-it-abliterated-v2-NVFP4
 # Use:    High-performance Gemma 4 preset with reasoning and tool calling.
-# Tested on: RTX 5090  GPU (single-GPU), vLLM edge
+# Tested on: RTX 5090  GPU (single-GPU), vLLM
 # this is au uncensored version of the model with more aggressive quantization and optimizations, ideal for users who want maximum performance and are okay with potential trade-offs in output quality or safety. 
 # It may produce more toxic or less accurate outputs, so use with caution.
 

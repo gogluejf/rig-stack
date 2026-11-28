@@ -4,7 +4,7 @@ Ollama — utility model serving. Handles embeddings for RAG, lightweight vision
 
 ## Single container
 
-No stable/edge split. Ollama's image ships its own CUDA stack and handles GPU selection at runtime via the `--gpu` flag.
+Ollama.s image ships its own CUDA stack and handles GPU selection at runtime via the `--gpu` flag.
 
 | Mode | Command | Notes |
 |---|---|---|

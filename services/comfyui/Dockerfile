@@ -1,18 +1,18 @@
-# rig-stack — ComfyUI edge container (Blackwell / sm_120)
+# rig-stack — ComfyUI GPU container (Blackwell / sm_120)
 #
 # WHY THIS EXISTS:
-#   Same reason as vllm/Dockerfile.edge — the RTX 5090 (sm_120) requires
+#   Same reason as vllm/Dockerfile — the RTX 5090 (sm_120) requires
 #   PyTorch nightly cu130 to run native Blackwell kernels. Standard PyTorch
 #   stable falls back to unoptimised paths on Blackwell, giving ~40-60% less
 #   throughput on diffusion workloads.
 #
-# Pinned stack (same as vllm-edge for consistency):
+# Pinned stack (same as vllm for consistency):
 #   - PyTorch nightly: torch 2.10.0.dev (cu130)
 #   - CUDA: 13.x runtime (cu130)
 #   - cuDNN: 9.1.5.01 (91501)
 #   - ComfyUI: latest main branch
 #
-# REBUILD: `rig presets rebuild comfyui-edge` or `scripts/setup/04-build-edge-images.sh`
+# REBUILD: `rig presets rebuild comfyui` or `scripts/setup/04-build-gpu-images.sh`
 
 FROM nvidia/cuda:12.8.0-devel-ubuntu24.04 AS base
 

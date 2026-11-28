@@ -27,7 +27,7 @@ rig models install <flux2-fp8-repo> --type comfy
 ## Start
 
 ```bash
-rig comfy start --edge
+rig comfy start
 ```
 
 ## Workflow file

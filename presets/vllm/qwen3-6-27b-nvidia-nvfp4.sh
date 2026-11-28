@@ -2,7 +2,7 @@
 # Preset: qwen3-6-27b-nvidia-nvfp4 — balanced temp for general-purpose chat and coding
 # Model:  nvidia/Qwen3.6-27B-NVFP4 (fp4 quantized)
 # Use:    General-purpose assistant — good mix of reasoning and fluency.
-# Tested on: RTX 5090  GPU (single-GPU), vLLM edge
+# Tested on: RTX 5090  GPU (single-GPU), vLLM
 
 export VLLM_MEMORY_PROFILER_ESTIMATE_CUDAGRAPHS=1
 export PYTORCH_ALLOC_CONF=expandable_segments:True

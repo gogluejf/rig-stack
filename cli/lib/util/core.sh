@@ -44,7 +44,7 @@ container_status() {
 
 # Stop all vLLM variants without changing preset state.
 _stop_vllm_containers() {
-    rig_compose --profile vllm-stable --profile vllm-edge stop vllm-stable vllm-edge 2>/dev/null || true
+    rig_compose --profile vllm stop vllm 2>/dev/null || true
 }
 
 # Stop NInfer without changing preset state.

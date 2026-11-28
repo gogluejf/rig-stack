@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
-# scripts/setup/04-build-edge-images.sh
+# scripts/setup/04-build-gpu-images.sh
 #
-# What it does: Builds the vllm-edge and comfyui-edge Docker images locally.
+# What it does: Builds the vllm and comfyui GPU Docker images locally.
 #               These images target Blackwell/sm_120 (RTX 5090) via PyTorch
 #               nightly cu130. This build step is slow (20-40 min) because
 #               CUDA extensions are compiled from source.
@@ -11,7 +11,7 @@
 #   - Existing image      -> prompt rebuild (unless --force)
 #
 # Flags:
-#   --force  Rebuild both edge images without prompting
+#   --force  Rebuild both GPU images without prompting
 #   --help   Show usage
 #
 # What it expects:
@@ -20,8 +20,8 @@
 #   - Run from the rig-stack repo root
 #
 # What it changes:
-#   - Builds and tags rig-vllm-edge:latest
-#   - Builds and tags rig-comfyui-edge:latest
+#   - Builds and tags rig-vllm:latest
+#   - Builds and tags rig-comfyui:latest
 #   - No host packages installed
 
 set -euo pipefail
@@ -43,12 +43,12 @@ while [[ $# -gt 0 ]]; do
             shift
             ;;
         --help|-h)
-            echo "Usage: bash scripts/setup/04-build-edge-images.sh [--force]"
+            echo "Usage: bash scripts/setup/04-build-gpu-images.sh [--force]"
             exit 0
             ;;
         *)
             echo "Unknown argument: $1"
-            echo "Usage: bash scripts/setup/04-build-edge-images.sh [--force]"
+            echo "Usage: bash scripts/setup/04-build-gpu-images.sh [--force]"
             exit 1
             ;;
     esac
@@ -78,40 +78,40 @@ should_build() {
 
 built_any=false
 
-if should_build "rig-vllm-edge:latest" "vLLM edge"; then
-    echo -e "${CYAN}Building rig-vllm-edge (PyTorch nightly cu130 · Blackwell/sm_120)...${RESET}"
+if should_build "rig-vllm:latest" "vLLM"; then
+    echo -e "${CYAN}Building rig-vllm (PyTorch nightly cu130 · Blackwell/sm_120)...${RESET}"
     echo -e "${YELLOW}Expected build time: 20-40 minutes. Grab a coffee.${RESET}\n"
 
     docker build \
-        --file "${ROOT_DIR}/services/vllm/Dockerfile.edge" \
-        --tag rig-vllm-edge:latest \
+        --file "${ROOT_DIR}/services/vllm/Dockerfile" \
+        --tag rig-vllm:latest \
         --progress=plain \
         "${ROOT_DIR}/services/vllm"
 
-    echo -e "\n${GREEN}✓  rig-vllm-edge:latest built.${RESET}"
+    echo -e "\n${GREEN}✓  rig-vllm:latest built.${RESET}"
     built_any=true
 else
-    echo -e "${YELLOW}Skipping rig-vllm-edge:latest rebuild.${RESET}"
+    echo -e "${YELLOW}Skipping rig-vllm:latest rebuild.${RESET}"
 fi
 
-if should_build "rig-comfyui-edge:latest" "ComfyUI edge"; then
-    echo -e "\n${CYAN}Building rig-comfyui-edge (PyTorch nightly cu130 · Blackwell/sm_120)...${RESET}"
+if should_build "rig-comfyui:latest" "ComfyUI"; then
+    echo -e "\n${CYAN}Building rig-comfyui (PyTorch nightly cu130 · Blackwell/sm_120)...${RESET}"
 
     docker build \
-        --file "${ROOT_DIR}/services/comfyui/Dockerfile.edge" \
-        --tag rig-comfyui-edge:latest \
+        --file "${ROOT_DIR}/services/comfyui/Dockerfile" \
+        --tag rig-comfyui:latest \
         --progress=plain \
         "${ROOT_DIR}/services/comfyui"
 
-    echo -e "\n${GREEN}✓  rig-comfyui-edge:latest built.${RESET}"
+    echo -e "\n${GREEN}✓  rig-comfyui:latest built.${RESET}"
     built_any=true
 else
-    echo -e "${YELLOW}Skipping rig-comfyui-edge:latest rebuild.${RESET}"
+    echo -e "${YELLOW}Skipping rig-comfyui:latest rebuild.${RESET}"
 fi
 
 if ! $built_any; then
-    echo -e "\n${YELLOW}No edge images rebuilt.${RESET}"
+    echo -e "\n${YELLOW}No GPU images rebuilt.${RESET}"
 fi
 
 echo -e "\nBuilt images:"
-docker images | grep "rig-.*-edge"
+docker images | grep -E "rig-(vllm|comfyui):latest"

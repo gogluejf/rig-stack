@@ -7,9 +7,8 @@ cmd_comfy() {
             echo -e "\n${BOLD}rig comfy${RESET} — manage ComfyUI"
             echo ""
             echo -e "${GREEN}Usage:${RESET}"
-            echo -e "  rig comfy ${BOLD}[start]${RESET} ${YELLOW_SOFT}[--cpu|--edge]${RESET}   ${DIM}start ComfyUI (default: GPU stable)${RESET}"
+            echo -e "  rig comfy ${BOLD}[start]${RESET} ${YELLOW_SOFT}[--cpu]${RESET}      ${DIM}start ComfyUI (default: GPU)${RESET}"
             echo -e "    ${YELLOW_SOFT}--cpu${RESET}                            ${DIM}use CPU mode${RESET}"
-            echo -e "    ${YELLOW_SOFT}--edge${RESET}                           ${DIM}use Blackwell/sm_120 edge mode${RESET}"
             echo ""
             echo -e "  rig comfy ${BOLD}stop${RESET}                     ${DIM}stop ComfyUI${RESET}"
             echo -e "  rig comfy ${BOLD}logs${RESET}                     ${DIM}follow logs for the running ComfyUI container${RESET}"
@@ -21,8 +20,6 @@ cmd_comfy() {
             echo -e "${GREEN}Examples:${RESET}"
             echo "  rig comfy"
             echo -e "  rig comfy ${YELLOW_SOFT}--cpu${RESET}"
-            echo -e "  rig comfy ${YELLOW_SOFT}--edge${RESET}"
-            echo -e "  rig comfy start ${YELLOW_SOFT}--edge${RESET}"
             echo "  rig comfy list"
             echo "  rig comfy workflows"
             echo ""
@@ -43,7 +40,7 @@ cmd_comfy() {
         workflows)
             _comfy_workflows
             ;;
-        --cpu|--edge|"")
+        --cpu|"")
             _comfy_start "$@"
             ;;
         *)
@@ -55,50 +52,34 @@ cmd_comfy() {
 }
 
 _comfy_start() {
-    local edge=false
     local cpu=false
     local arg
     for arg in "$@"; do
         case "${arg}" in
-            --edge)
-                edge=true
-                ;;
             --cpu)
                 cpu=true
                 ;;
             *)
                 echo -e "${RED}Unknown flag for 'rig comfy start': ${arg}${RESET}"
-                echo "Usage: rig comfy start [--cpu|--edge]"
+                echo "Usage: rig comfy start [--cpu]"
                 exit 1
                 ;;
         esac
     done
 
-    if $cpu && $edge; then
-        echo -e "${RED}Choose one ComfyUI mode: default GPU stable, --cpu, or --edge.${RESET}"
-        echo "Usage: rig comfy start [--cpu|--edge]"
-        exit 1
-    fi
-
     require_docker
 
-    local profile="comfyui-stable"
+    local profile="comfyui"
     local runtime_label="GPU"
-    local build_label="stable"
     local other_services=()
     local service
 
     if $cpu; then
         profile="comfyui-cpu"
         runtime_label="CPU"
-        build_label="cpu"
-    elif $edge; then
-        profile="comfyui-edge"
-        runtime_label="GPU"
-        build_label="edge"
     fi
 
-    for service in comfyui-stable comfyui-edge comfyui-cpu; do
+    for service in comfyui comfyui-cpu; do
         [[ "${service}" == "${profile}" ]] && continue
         if container_running "rig-${service}"; then
             other_services+=("${service}")
@@ -107,7 +88,13 @@ _comfy_start() {
 
     if [[ ${#other_services[@]} -gt 0 ]]; then
         echo -e "${DIM}Stopping other ComfyUI variants: ${other_services[*]}${RESET}"
-        rig_compose --profile comfyui-stable --profile comfyui-edge --profile comfyui-cpu stop "${other_services[@]}" 2>/dev/null || true
+        rig_compose --profile comfyui --profile comfyui-cpu stop "${other_services[@]}" 2>/dev/null || true
+    fi
+
+    # Build a missing local image before switching.
+    if ! docker image inspect "rig-${profile}:latest" >/dev/null 2>&1; then
+        echo -e "${CYAN}Building ${profile} image for first use...${RESET}"
+        rig_compose --profile "${profile}" build "${profile}"
     fi
 
     echo -e "${CYAN}Starting ${profile}...${RESET}"
@@ -115,14 +102,13 @@ _comfy_start() {
     echo -e "${GREEN}✓  ComfyUI running${RESET}"
     echo -e "  Endpoint : $(_avail_proxy_base)/comfy"
     echo -e "  Runtime  : ${runtime_label}"
-    echo -e "  Build    : ${build_label}"
     echo -e "  Container: rig-${profile}"
 }
 
 _comfy_stop() {
     require_docker
     echo "Stopping ComfyUI..."
-    rig_compose --profile comfyui-stable --profile comfyui-edge --profile comfyui-cpu stop comfyui-stable comfyui-edge comfyui-cpu 2>/dev/null || true
+    rig_compose --profile comfyui --profile comfyui-cpu stop comfyui comfyui-cpu 2>/dev/null || true
     echo -e "${GREEN}✓  ComfyUI stopped.${RESET}"
 }
 
@@ -163,7 +149,7 @@ _comfy_workflows() {
         [[ -d "${d}" ]] || continue
         local name
         name=$(basename "${d}")
-        printf "  %-30s %s\n" "${name}" "rig comfy start [--cpu|--edge]"
+        printf "  %-30s %s\n" "${name}" "rig comfy start [--cpu]"
     done
 
     # ── Saved JSONs (data dir — user exports from ComfyUI) ────────────────────

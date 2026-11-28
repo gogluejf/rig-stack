@@ -62,7 +62,7 @@ _rig_completions() {
         presets="$(_rig_presets vllm 2>/dev/null)"
 
         if [[ "${cword}" -eq 2 ]]; then
-            COMPREPLY=($(compgen -W "${presets} start stop logs preset --edge --help" -- "${cur}"))
+            COMPREPLY=($(compgen -W "${presets} start stop logs preset --help" -- "${cur}"))
             return
         fi
 
@@ -74,20 +74,6 @@ _rig_completions() {
                 elif [[ "${cword}" -eq 4 && ( "${words[3]}" == "set" || "${words[3]}" == "show" ) ]]; then
                     COMPREPLY=($(compgen -W "${presets}" -- "${cur}"))
                 fi
-                ;;
-            start)
-                # Explicit start — offer presets at cword=3, then --edge
-                if [[ "${cword}" -eq 3 ]]; then
-                    COMPREPLY=($(compgen -W "${presets} --edge" -- "${cur}"))
-                else
-                    _rig_contains "--edge" "${words[@]}" || \
-                        COMPREPLY=($(compgen -W "--edge" -- "${cur}"))
-                fi
-                ;;
-            *)
-                # Preset given as shortcut — offer --edge if not yet present
-                _rig_contains "--edge" "${words[@]}" || \
-                    COMPREPLY=($(compgen -W "--edge" -- "${cur}"))
                 ;;
         esac
         ;;
@@ -117,18 +103,18 @@ _rig_completions() {
     # ── rig comfy ─────────────────────────────────────────────────────────────
     comfy)
         if [[ "${cword}" -eq 2 ]]; then
-            COMPREPLY=($(compgen -W "start stop logs list workflows --cpu --edge --help" -- "${cur}"))
+            COMPREPLY=($(compgen -W "start stop logs list workflows --cpu --help" -- "${cur}"))
             return
         fi
 
         case "${sub}" in
             start)
-                if ! _rig_contains "--cpu" "${words[@]}" && ! _rig_contains "--edge" "${words[@]}"; then
-                    COMPREPLY=($(compgen -W "--cpu --edge" -- "${cur}"))
+                if ! _rig_contains "--cpu" "${words[@]}"; then
+                    COMPREPLY=($(compgen -W "--cpu" -- "${cur}"))
                 fi
                 ;;
-            --cpu|--edge)
-                # flag used as shortcut — mutually exclusive, nothing more to offer
+            --cpu)
+                # flag used as shortcut — nothing more to offer
                 ;;
         esac
         ;;

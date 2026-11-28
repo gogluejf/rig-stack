@@ -77,10 +77,10 @@ Tested target: **RTX 5090 (32 GB VRAM)**
 
 ## Start
 
-Requires ComfyUI edge build (native `MiniMaxH3ReferenceToVideo` node):
+Requires the ComfyUI GPU build (native `MiniMaxH3ReferenceToVideo` node):
 
 ```bash
-rig comfy start --edge
+rig comfy start
 ```
 
 ## Sources

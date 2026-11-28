@@ -46,7 +46,7 @@ CUDA kernels — not just `pip install sageattention`. Change `attention_mode` b
 ## Start
 
 ```bash
-rig comfy start --edge
+rig comfy start
 ```
 
 ## Pipeline

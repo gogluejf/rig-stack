@@ -1,4 +1,4 @@
-# rig-stack — vLLM edge container (Blackwell / sm_120)
+# rig-stack — vLLM GPU container (Blackwell / sm_120)
 #
 # WHY THIS EXISTS:
 #   The RTX 5090 uses NVIDIA Blackwell architecture (compute capability sm_120).
@@ -15,7 +15,7 @@
 #   Result: native sm_120 GEMM kernels, FlashAttention-3 on Blackwell,
 #   full throughput on the RTX 5090.
 #
-# REBUILD: `rig presets rebuild vllm-edge` or `scripts/setup/04-build-edge-images.sh`
+# REBUILD: `rig presets rebuild vllm` or `scripts/setup/04-build-gpu-images.sh`
 # Expected build time: 20-40 minutes (compiles CUDA extensions).
 
 # Step 1: PyTorch nightly base with CUDA 13.x

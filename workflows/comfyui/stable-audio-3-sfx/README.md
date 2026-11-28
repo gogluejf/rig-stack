@@ -75,7 +75,7 @@ Tested target: **RTX 5090 (32 GB VRAM)**
 rig comfy start
 ```
 
-No edge build required — uses standard ComfyUI nodes.
+Works with any ComfyUI build — uses standard ComfyUI nodes.
 
 ## Sources
 

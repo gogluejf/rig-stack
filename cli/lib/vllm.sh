@@ -7,8 +7,7 @@ cmd_serve() {
             echo -e "\n${BOLD}rig serve${RESET} — start vLLM inference$"
             echo ""
             echo -e "${GREEN}Usage:${RESET}"
-            echo -e "  rig ${BOLD}serve${RESET} ${BOLD}[start]${RESET} ${CYAN}[<preset>]${RESET} ${YELLOW_SOFT}[--edge]${RESET}  ${DIM}start vLLM (uses active preset if none given)${RESET}"
-            echo -e "    ${YELLOW_SOFT}--edge${RESET}                               ${DIM}use Blackwell/sm_120 edge container${RESET}"
+            echo -e "  rig ${BOLD}serve${RESET} ${BOLD}[start]${RESET} ${CYAN}[<preset>]${RESET}  ${DIM}start vLLM (uses active preset if none given)${RESET}"
             echo ""
             echo -e "  rig serve ${BOLD}stop${RESET}                         ${DIM}stop vLLM${RESET}"
             echo -e "  rig serve ${BOLD}logs${RESET}                         ${DIM}follow logs for the running vLLM container${RESET}"
@@ -21,7 +20,7 @@ cmd_serve() {
             echo ""
             echo -e "${GREEN}Examples:${RESET}"
             echo -e "  rig serve ${DIM}qwen3-6-27b-nvfp4${RESET}"
-            echo -e "  rig serve ${DIM}gemma-4-31B-it-NVFP4-turbo${RESET} ${YELLOW_SOFT}--edge${RESET}"
+            echo -e "  rig serve ${DIM}gemma-4-31B-it-NVFP4-turbo${RESET}"
             echo -e "  rig serve"
             echo -e "  rig serve preset list"
             echo -e "  rig serve preset set ${DIM}qwen3-6-27b-nvfp4${RESET}"
@@ -122,16 +121,12 @@ _serve_list() {
 
 _serve_start() {
     local preset_name=""
-    local edge=false
     local arg
     for arg in "$@"; do
         case "${arg}" in
-            --edge)
-                edge=true
-                ;;
             --*)
                 echo -e "${RED}Unknown flag for 'rig serve': ${arg}${RESET}"
-                echo "Usage: rig serve [<preset>] [--edge]"
+                echo "Usage: rig serve [<preset>]"
                 exit 1
                 ;;
             *)
@@ -139,7 +134,7 @@ _serve_start() {
                     preset_name="${arg}"
                 else
                     echo -e "${RED}Unexpected extra argument: ${arg}${RESET}"
-                    echo "Usage: rig serve [<preset>] [--edge]"
+                    echo "Usage: rig serve [<preset>]"
                     exit 1
                 fi
                 ;;
@@ -168,10 +163,7 @@ _serve_start() {
 
     require_docker
 
-    local profile="vllm-stable"
-    local build_label="stable"
-    $edge && profile="vllm-edge"
-    $edge && build_label="edge"
+    local profile="vllm"
 
     # Build a missing local image before switching away from another backend.
     if ! docker image inspect "rig-${profile}:latest" >/dev/null 2>&1; then
@@ -182,7 +174,7 @@ _serve_start() {
     _stop_ninfer_container
     set_active_preset "vllm" "${preset_file}"
 
-    if container_running "rig-vllm-stable" || container_running "rig-vllm-edge"; then
+    if container_running "rig-vllm"; then
         echo -e "${DIM}Stopping vLLM...${RESET}"
         _stop_vllm_containers
     fi
@@ -196,7 +188,6 @@ _serve_start() {
     echo -e "  Metrics  : http://localhost:${VLLM_PORT:-8000}/metrics"
     echo -e "  Preset   : ${preset_name}"
     echo -e "  Runtime  : GPU"
-    echo -e "  Build    : ${build_label}"
     echo -e "  Container: rig-${profile}"
 
     _serve_preset_show "${preset_name}"

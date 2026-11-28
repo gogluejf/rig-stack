@@ -16,7 +16,7 @@ its multilingual loader used V2.
 
 ## Install
 
-From the rig-stack root, with `rig comfy start --edge` already running:
+From the rig-stack root, with `rig comfy start` already running:
 
 ```bash
 bash install-chatterbox.sh

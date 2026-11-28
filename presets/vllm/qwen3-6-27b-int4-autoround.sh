@@ -2,7 +2,7 @@
 # Preset: qwen3-6-27b-int4-autoround — Qwen 3.6 27B AutoRound Int4 (single-GPU), 200k ctx with MTP speculative decoding
 # Model:  Lorbus/Qwen3.6-27B-int4-AutoRound
 # Use:    Ultra-long-context (200k) coding and tool use. AutoRound int4 + FlashInfer + MTP speculative tokens for max throughput.
-# Tested on: RTX 5090  GPU (single-GPU), vLLM edge
+# Tested on: RTX 5090  GPU (single-GPU), vLLM
 
 export VLLM_MEMORY_PROFILER_ESTIMATE_CUDAGRAPHS=1
 export PYTORCH_ALLOC_CONF=expandable_segments:True

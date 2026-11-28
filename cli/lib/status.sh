@@ -215,14 +215,6 @@ print('cuDNN', str(torch.backends.cudnn.version()))
 " 2>/dev/null || true
 }
 
-_status_vllm_build() {
-    _container_build "vllm"
-}
-
-_status_comfy_build() {
-    _container_build "comfyui"
-}
-
 _status_comfy_runtime() {
     _service_runtime "comfyui"
 }
@@ -588,7 +580,7 @@ _status_summary() {
         "$(_status_field 12 "vllm")" \
         "$(_status_field 24 "$(_status_value_if_running "${vllm_state}" "${vllm_model}")")" \
         "$(_status_field 8  "$(_status_value_if_running "${vllm_state}" "$(_service_runtime "vllm")")")" \
-        "$(_status_field 8  "$(_status_value_if_running "${vllm_state}" "$(_status_vllm_build)")")" \
+        "$(_status_field 8  "$(_status_value_if_running "${vllm_state}" "$(_container_build "vllm")")")" \
         "$(_status_field 16 "$(_status_value_if_running "${vllm_state}" "$(_endpoint "vllm")")")" \
         "$(_status_field 12 "$(_status_value_if_running "${vllm_state}" "${vllm_vram}")")" \
         "$(_status_field 12 "$(_status_value_if_running "${vllm_state}" "${vllm_dram}")")" \
@@ -615,7 +607,7 @@ _status_summary() {
         "$(_status_field 12 "comfyui")" \
         "$(_status_field 24 "-")" \
         "$(_status_field 8  "$(_status_value_if_running "${comfy_state}" "$(_status_comfy_runtime)")")" \
-        "$(_status_field 8  "$(_status_value_if_running "${comfy_state}" "$(_status_comfy_build)")")" \
+        "$(_status_field 8  "$(_status_value_if_running "${comfy_state}" "$(_container_build "comfyui")")")" \
         "$(_status_field 16 "$(_status_value_if_running "${comfy_state}" "$(_endpoint "comfyui")")")" \
         "$(_status_field 12 "$(_status_value_if_running "${comfy_state}" "${comfy_vram}")")" \
         "$(_status_field 12 "$(_status_value_if_running "${comfy_state}" "${comfy_dram}")")" \
@@ -688,7 +680,7 @@ _status_summary() {
 }
 
 _status_detail_vllm() {
-    local container="" state="" model="" build=""
+    local container="" state="" model=""
     local gpu_util="-" gpu_temp="-"
     local vram="-" dram="-"
     local preset_loaded="-"
@@ -696,7 +688,6 @@ _status_detail_vllm() {
 
     container="$(_status_vllm_container 2>/dev/null || true)"
     state="$(_status_state "${container}")"
-    build="$(_status_vllm_build)"
     if [[ "${state}" == "running" ]]; then
         model="$(_status_primary_model_for "vllm")"
     fi
@@ -750,7 +741,6 @@ _status_detail_vllm() {
     _status_metadata_line "status" "$(_status_icon "${state}") $(_status_label "${state}")"
     _status_metadata_line "container" "$(_status_value_if_running "${state}" "${container}")"
     _status_metadata_line "runtime" "$(_status_value_if_running "${state}" "$(_service_runtime "vllm")")"
-    _status_metadata_line "build" "$(_status_value_if_running "${state}" "${build}")"
     _status_metadata_line "route" "$(_status_value_if_running "${state}" "$(_avail_proxy_base)/vllm/v1")"
     _status_metadata_line "metrics" "$(_status_value_if_running "${state}" "http://localhost:${VLLM_PORT:-8000}/metrics")"
     _status_metadata_line "VRAM usage" "$(_status_value_if_running "${state}" "${vram}")"
@@ -929,14 +919,13 @@ _status_detail_ollama() {
 }
 
 _status_detail_comfy() {
-    local container="" state="" runtime="" build="" models="" endpoints="" aux=""
+    local container="" state="" runtime="" models="" endpoints="" aux=""
     local cpu_util="-" cpu_temp="-" gpu_util="-" gpu_temp="-"
     local vram="-" dram="-"
 
     container="$(_status_comfy_container 2>/dev/null || true)"
     state="$(_status_state "${container}")"
     runtime="$(_status_comfy_runtime)"
-    build="$(_status_comfy_build)"
     # Prefetch container stats in parent shell so subshells can use cached values
     _status_prefetch_container_stats
     # Parse memory output for VRAM and DRAM
@@ -979,7 +968,6 @@ _status_detail_comfy() {
     _status_metadata_line "status" "$(_status_icon "${state}") $(_status_label "${state}")"
     _status_metadata_line "container" "$(_status_value_if_running "${state}" "${container}")"
     _status_metadata_line "runtime" "$(_status_value_if_running "${state}" "${runtime}")"
-    _status_metadata_line "build" "$(_status_value_if_running "${state}" "${build}")"
     _status_metadata_line "route" "$(_status_value_if_running "${state}" "$(_avail_proxy_base)/comfy")"
     _status_metadata_line "VRAM usage" "$(_status_value_if_running "${state}" "${vram}")"
     _status_metadata_line "DRAM usage" "$(_status_value_if_running "${state}" "${dram}")"

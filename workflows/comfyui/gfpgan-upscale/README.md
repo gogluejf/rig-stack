@@ -23,7 +23,7 @@ rig models install ai-forever/Real-ESRGAN --file RealESRGAN_x4plus.pth --type co
 ## Start
 
 ```bash
-rig comfy start --edge
+rig comfy start
 ```
 
 ## Workflow file

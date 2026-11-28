@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 
-# Shared ComfyUI startup script — used by stable, edge, and cpu images.
+# Shared ComfyUI startup script — used by GPU and CPU images.
 # This file is a build-time template: it is COPY'd into the image during
 # docker build and baked in. Changes here take effect on the next rebuild
 # only — editing this file does NOT affect already-running containers.

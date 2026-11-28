@@ -29,7 +29,7 @@ rig models install Shakker-Labs/FLUX.1-dev-ControlNet-Depth --type comfy
 ## Start
 
 ```bash
-rig comfy start --edge
+rig comfy start
 ```
 
 ## Workflow file
