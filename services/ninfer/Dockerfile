@@ -4,7 +4,7 @@ FROM nvidia/cuda:13.1.2-devel-ubuntu24.04 AS build
 
 ARG DEBIAN_FRONTEND=noninteractive
 ARG NINFER_REPOSITORY=https://github.com/Neroued/ninfer.git
-ARG NINFER_UPSTREAM_COMMIT=412b11f3e58cda66748b5da4d684ae76f2ccab64
+ARG NINFER_UPSTREAM_COMMIT=a754fcf3bf524494aa927c2f54e0cbfb58f569ab
 
 RUN apt-get update \
     && apt-get install --yes --no-install-recommends \
@@ -16,7 +16,10 @@ RUN apt-get update \
         libavformat-dev \
         libavutil-dev \
         libcurl4-openssl-dev \
+        libhwloc-dev \
         libswscale-dev \
+        liburing-dev \
+        libjpeg-dev \
         ninja-build \
         pkg-config \
     && rm -rf /var/lib/apt/lists/*
@@ -29,7 +32,8 @@ RUN git init \
     && test "$(git rev-parse HEAD)" = "${NINFER_UPSTREAM_COMMIT}" \
     && rm -rf .git
 
-RUN cmake -S . -B /build -G Ninja \
+RUN ln -s /usr/local/cuda/lib64/stubs/libcuda.so /usr/lib/x86_64-linux-gnu/libcuda.so \
+    && cmake -S . -B /build -G Ninja \
         -DCMAKE_BUILD_TYPE=Release \
         -DNINFER_BUILD_APPS=ON \
         -DBUILD_TESTING=OFF \
@@ -39,7 +43,7 @@ RUN cmake -S . -B /build -G Ninja \
 FROM nvidia/cuda:13.1.2-runtime-ubuntu24.04
 
 ARG DEBIAN_FRONTEND=noninteractive
-ARG NINFER_UPSTREAM_COMMIT=412b11f3e58cda66748b5da4d684ae76f2ccab64
+ARG NINFER_UPSTREAM_COMMIT=a754fcf3bf524494aa927c2f54e0cbfb58f569ab
 LABEL org.rig-stack.ninfer.upstream="${NINFER_UPSTREAM_COMMIT}" \
       org.rig-stack.ninfer.cuda="13.1.2"
 
@@ -51,7 +55,10 @@ RUN apt-get update \
         libavformat60 \
         libavutil58 \
         libcurl4t64 \
+        libhwloc15 \
         libswscale7 \
+        liburing2 \
+        libjpeg-turbo8 \
     && rm -rf /var/lib/apt/lists/*
 
 COPY --from=build /build/apps/ninfer /usr/local/bin/ninfer
