@@ -204,6 +204,12 @@ A single endpoint, multiple services. Traefik routes incoming requests to the ri
 | Kbenkhaled/Qwen3.5-27B-NVFP4 | gpu | ~65 tok/s | ~48k |
 | sakamakismile/Huihui-gemma-4-31B-it-abliterated-v2-NVFP4 | gpu | ~55 tok/s | ~18k |
 
+**llama.cpp**
+
+| Model | Container | Throughput | KV Cached |
+|---|---|---|---|
+| prism-ml/Ternary-Bonsai-2.5-27B-GGUF | llama | ~272 tok/s | ~262k |
+
 **Ollama** — Gemma, Llama (CPU and GPU offload)
 
 **Coming soon**
