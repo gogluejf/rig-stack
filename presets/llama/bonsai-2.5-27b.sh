@@ -17,8 +17,8 @@ LLAMA_ARGS=(
     --parallel 1
     --n-gpu-layers 99
     --flash-attn on
-    --cache-type-k f16
-    --cache-type-v f16
+    --cache-type-k q8_0
+    --cache-type-v q4_0
     --batch-size 512
     --ubatch-size 256
     --jinja
@@ -27,6 +27,8 @@ LLAMA_ARGS=(
     --spec-draft-n-min 0
     --spec-draft-n-max 3
     --spec-draft-p-min 0.1
+    --spec-draft-type-k q4_0
+    --spec-draft-type-v q4_0
     --temp 1.0
     --top-p 0.95
     --top-k 20
