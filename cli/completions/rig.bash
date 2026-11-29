@@ -124,18 +124,17 @@ _rig_completions() {
     # ── rig comfy ─────────────────────────────────────────────────────────────
     comfy)
         if [[ "${cword}" -eq 2 ]]; then
-            COMPREPLY=($(compgen -W "start stop logs list workflows --cpu --help" -- "${cur}"))
+            COMPREPLY=($(compgen -W "start stop logs list workflows --cpu --reserved-vram --reserved-current-use --help" -- "${cur}"))
             return
         fi
 
         case "${sub}" in
-            start)
-                if ! _rig_contains "--cpu" "${words[@]}"; then
-                    COMPREPLY=($(compgen -W "--cpu" -- "${cur}"))
-                fi
-                ;;
-            --cpu)
-                # flag used as shortcut — nothing more to offer
+            start|--cpu|--reserved-vram|--reserved-current-use|"")
+                local _comfy_flags=""
+                _rig_contains "--cpu" "${words[@]}" || _comfy_flags+="--cpu "
+                _rig_contains "--reserved-vram" "${words[@]}" || _comfy_flags+="--reserved-vram "
+                _rig_contains "--reserved-current-use" "${words[@]}" || _comfy_flags+="--reserved-current-use"
+                COMPREPLY=($(compgen -W "${_comfy_flags}" -- "${cur}"))
                 ;;
         esac
         ;;

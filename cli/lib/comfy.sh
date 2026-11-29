@@ -7,8 +7,11 @@ cmd_comfy() {
             echo -e "\n${BOLD}rig comfy${RESET} — manage ComfyUI"
             echo ""
             echo -e "${GREEN}Usage:${RESET}"
-            echo -e "  rig comfy ${BOLD}[start]${RESET} ${YELLOW_SOFT}[--cpu]${RESET}      ${DIM}start ComfyUI (default: GPU)${RESET}"
+            echo -e "  rig comfy ${BOLD}[start]${RESET} ${YELLOW_SOFT}[--cpu]${RESET} ${YELLOW_SOFT}[--reserved-vram <GB>]${RESET} ${YELLOW_SOFT}[--reserved-current-use]${RESET}"
+            echo -e "                              ${DIM}start ComfyUI (default: GPU)${RESET}"
             echo -e "    ${YELLOW_SOFT}--cpu${RESET}                            ${DIM}use CPU mode${RESET}"
+            echo -e "    ${YELLOW_SOFT}--reserved-vram <GB>${RESET}         ${DIM}reserve N GB VRAM for ComfyUI${RESET}"
+            echo -e "    ${YELLOW_SOFT}--reserved-current-use${RESET}       ${DIM}auto-reserve current GPU usage + 200 MB headroom${RESET}"
             echo ""
             echo -e "  rig comfy ${BOLD}stop${RESET}                     ${DIM}stop ComfyUI${RESET}"
             echo -e "  rig comfy ${BOLD}logs${RESET}                     ${DIM}follow logs for the running ComfyUI container${RESET}"
@@ -20,6 +23,8 @@ cmd_comfy() {
             echo -e "${GREEN}Examples:${RESET}"
             echo "  rig comfy"
             echo -e "  rig comfy ${YELLOW_SOFT}--cpu${RESET}"
+            echo -e "  rig comfy start ${YELLOW_SOFT}--reserved-vram 12.6${RESET}"
+            echo -e "  rig comfy start ${YELLOW_SOFT}--reserved-current-use${RESET}"
             echo "  rig comfy list"
             echo "  rig comfy workflows"
             echo ""
@@ -40,7 +45,7 @@ cmd_comfy() {
         workflows)
             _comfy_workflows
             ;;
-        --cpu|"")
+        --cpu|--reserved-vram|--reserved-current-use|"")
             _comfy_start "$@"
             ;;
         *)
@@ -53,18 +58,39 @@ cmd_comfy() {
 
 _comfy_start() {
     local cpu=false
-    local arg
+    local reserve_vram=""
+    local arg prev=""
+
     for arg in "$@"; do
+        if [[ "${prev}" == "--reserved-vram" ]]; then
+            reserve_vram="${arg}"
+            prev=""
+            continue
+        fi
         case "${arg}" in
             --cpu)
                 cpu=true
                 ;;
+            --reserved-vram)
+                # value comes next
+                ;;
+            --reserved-current-use)
+                local used_mb
+                used_mb=$(nvidia-smi --query-gpu=memory.used --format=csv,noheader,nounits 2>/dev/null | head -1)
+                if [[ -z "${used_mb}" ]]; then
+                    echo -e "${RED}Could not read GPU memory usage. Is nvidia-smi available?${RESET}"
+                    exit 1
+                fi
+                reserve_vram=$(( (used_mb + 200) / 1024 ))
+                echo -e "${DIM}Auto-reserving ${reserve_vram} GB (current usage: ${used_mb} MB + 200 MB)${RESET}"
+                ;;
             *)
                 echo -e "${RED}Unknown flag for 'rig comfy start': ${arg}${RESET}"
-                echo "Usage: rig comfy start [--cpu]"
+                echo "Usage: rig comfy start [--cpu] [--reserved-vram <GB>] [--reserved-current-use]"
                 exit 1
                 ;;
         esac
+        prev="${arg}"
     done
 
     require_docker
@@ -98,7 +124,12 @@ _comfy_start() {
     fi
 
     echo -e "${CYAN}Starting ${profile}...${RESET}"
-    rig_compose --profile "${profile}" up -d
+    if [[ -n "${reserve_vram}" ]]; then
+        COMFY_RESERVE_VRAM="${reserve_vram}" rig_compose --profile "${profile}" up -d
+        echo -e "  VRAM reserve: ${reserve_vram} GB"
+    else
+        rig_compose --profile "${profile}" up -d
+    fi
     echo -e "${GREEN}✓  ComfyUI running${RESET}"
     echo -e "  Endpoint : $(_avail_proxy_base)/comfy"
     echo -e "  Runtime  : ${runtime_label}"

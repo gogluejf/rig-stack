@@ -279,7 +279,7 @@ _rig_llama() {
 }
 
 _rig_comfy() {
-    # rig comfy start [--cpu] | stop | list | workflows
+    # rig comfy start [--cpu] [--reserved-vram <GB>] [--reserved-current-use] | stop | list | workflows
     local -a subcmds=(
         'start:Start ComfyUI'
         'stop:Stop ComfyUI container'
@@ -297,9 +297,11 @@ _rig_comfy() {
         _describe 'subcommand' subcmds
         ;;
     args)
-        if [[ "${words[1]}" == "start" ]]; then
+        if [[ "${words[1]}" == "start" || "${words[1]}" == "--cpu" || "${words[1]}" == "--reserved-vram" || "${words[1]}" == "--reserved-current-use" ]]; then
             _arguments \
-                '--cpu[Use CPU-only container]'
+                '--cpu[Use CPU-only container]' \
+                '--reserved-vram[Reserve N GB VRAM for ComfyUI]:GB:' \
+                '--reserved-current-use[Auto-reserve current GPU usage + 200 MB headroom]'
         fi
         ;;
     esac

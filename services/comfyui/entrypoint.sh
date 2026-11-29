@@ -24,4 +24,8 @@ if [[ -f /workflows/extra_model_paths.yaml ]]; then
   args+=(--extra-model-paths-config /workflows/extra_model_paths.yaml)
 fi
 
+if [[ -n "${COMFY_RESERVE_VRAM}" ]]; then
+  args+=(--reserve-vram "${COMFY_RESERVE_VRAM}")
+fi
+
 exec "${args[@]}"
