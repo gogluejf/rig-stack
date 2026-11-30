@@ -103,7 +103,7 @@ cp .env.example .env
 rig models init --minimal
 
 # 4. Start serving
-rig serve qwen3-6-27b-nvfp4
+rig serve qwen3-8-27b-nvfp4-unsloth
 ```
 
 The vLLM endpoint is live at `https://localhost/vllm/v1`.
@@ -262,7 +262,7 @@ Presets let you manage different vLLM configurations and switch from one setup t
 Create one by copying an existing preset and adjusting the values:
 
 ```bash
-cp presets/vllm/qwen3-6-27b-nvfp4.sh presets/vllm/my-preset.sh
+cp presets/vllm/qwen3-8-27b-nvfp4-unsloth.sh presets/vllm/my-preset.sh
 # Edit my-preset.sh
 rig serve my-preset
 ```
