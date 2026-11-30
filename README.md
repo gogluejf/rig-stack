@@ -194,7 +194,7 @@ A single endpoint, multiple services. Traefik routes incoming requests to the ri
 | Service | Model | Container | Throughput | KV Cached |
 |---|---|---|---|---|
 | vLLM | unsloth/Qwen3.8-27B-NVFP4 | gpu | ~130 tok/s | ~170k |
-| NInfer | qwen3.8-27b (NVFP4) | gpu | ~220 tok/s | ~240k |
+| NInfer | neroued/Qwen3.8-27B-nvfp4-NInfer | gpu | ~220 tok/s | ~240k |
 | llama.cpp | prism-ml/Ternary-Bonsai-2.5-27B-GGUF | llama | ~270 tok/s | ~240k |
 
 **Ollama** — Gemma, Llama (CPU and GPU offload)
