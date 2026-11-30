@@ -195,20 +195,14 @@ A single endpoint, multiple services. Traefik routes incoming requests to the ri
 
 | Model | Container | Throughput | KV Cached |
 |---|---|---|---|
-| unsloth/Qwen3.6-27B-NVFP4 | gpu | ~125 tok/s | ~170k |
-| Lorbus/Qwen3.6-27B-int4-AutoRound | gpu | ~115 tok/s | ~64k |
-| palmfuture/Qwen3.6-35B-A3B-GPTQ-Int4 | gpu | ~205 tok/s | ~102k |
-| sakamakismile/Qwen3.6-35B-A3B-NVFP4 | gpu | ~180 tok/s | ~115k |
-| GadflyII/GLM-4.7-Flash-NVFP4 | gpu | ~165 tok/s | ~144k |
-| sakamakismile/Qwen3.6-27B-NVFP4 | gpu | ~60 tok/s | ~53k |
-| Kbenkhaled/Qwen3.5-27B-NVFP4 | gpu | ~65 tok/s | ~48k |
-| sakamakismile/Huihui-gemma-4-31B-it-abliterated-v2-NVFP4 | gpu | ~55 tok/s | ~18k |
+| unsloth/Qwen3.8-27B-NVFP4 | gpu | ~130 tok/s | ~170k |
+| qwen3.8-27b (NVFP4) | gpu | ~220 tok/s | ~240k |
 
 **llama.cpp**
 
 | Model | Container | Throughput | KV Cached |
 |---|---|---|---|
-| prism-ml/Ternary-Bonsai-2.5-27B-GGUF | llama | ~272 tok/s | ~262k |
+| prism-ml/Ternary-Bonsai-2.5-27B-GGUF | llama | ~270 tok/s | ~240k |
 
 **Ollama** — Gemma, Llama (CPU and GPU offload)
 
