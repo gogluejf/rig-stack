@@ -47,6 +47,14 @@ No cloud. No per-token costs. Just fast, secure local inference that unleashes y
 
 ---
 
+## Architecture
+
+A single endpoint, multiple services. Traefik routes incoming requests to the right backend — vLLM for LLM inference, ComfyUI for image generation, Ollama for utility models, and Basalt for long-context inference. All traffic flows through port 80 (or 443 with TLS).
+
+![architecture](docs/architecture.png)
+
+---
+
 ## Field-tested configurations
 
 > Results on RTX 5090 (32 GB VRAM), single-stream throughput with greedy decoding. This project is actively evolving — configurations are validated as new models and builds are tested.
@@ -237,14 +245,6 @@ rig <command> [subcommand] [flags]
 ![rig stats](docs/cli-stats.png)
 
 *Full visibility on your setup — gateway status, active services, GPU and CPU memory utilisation for your running model.*
-
----
-
-## Architecture
-
-A single endpoint, multiple services. Traefik routes incoming requests to the right backend — vLLM for LLM inference, ComfyUI for image generation, Ollama for utility models, and Basalt for long-context inference. All traffic flows through port 80 (or 443 with TLS).
-
-![architecture](docs/architecture.png)
 
 ---
 
