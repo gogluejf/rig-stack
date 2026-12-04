@@ -12,7 +12,7 @@ Run models on CPU or GPU, manage presets, install models easily, benchmark and m
 
 No cloud. No per-token costs. Just fast, secure local inference that unleashes your creative work.
 
-![rig CLI](docs/cli.png)
+![rig CLI](docs/assets/cli.png)
 
 *Powerful, friendly CLI with bash and zsh completion — manage your entire private AI server in one command.*
 
@@ -51,7 +51,7 @@ No cloud. No per-token costs. Just fast, secure local inference that unleashes y
 
 A single endpoint, multiple services. Traefik routes incoming requests to the right backend — vLLM for LLM inference, ComfyUI for image generation, Ollama for utility models, and Basalt for long-context inference. All traffic flows through port 80 (or 443 with TLS).
 
-![architecture](docs/architecture.png)
+![architecture](docs/assets/architecture-diagram.png)
 
 ---
 
@@ -78,7 +78,7 @@ Basalt: user-reported throughput with speculative decoding; 832K = 851,968 token
 
 **Test your inference**
 
-![rig test](docs/rig-test.gif)
+![rig test](docs/assets/rig-test.gif)
 
 *Run `rig test` for quick checks and `rig benchmark` to measure completion speed across text and vision tasks. Both validate your inference stack; benchmark logs compile the results.*
 
@@ -86,7 +86,7 @@ Basalt: user-reported throughput with speculative decoding; 832K = 851,968 token
 
 ## Benchmark
 
-![cli benchmark](docs/cli-benchmark.png)
+![cli benchmark](docs/assets/cli-benchmark.png)
 
 *Use `rig benchmark logs` to compare recent runs, view performance summaries, and track improvements across benchmark runs.*
 
@@ -220,7 +220,7 @@ Try `curl https://localhost/vllm/v1/models | jq` to see your available vLLM mode
 You can test completions with `rig test chat`:
 
 
-![rig presets](docs/rig-presets.png)
+![rig presets](docs/assets/rig-presets.png)
 
 *Switch models and presets in one command — tune quantization, context length, and throughput on the fly.*
 
@@ -236,13 +236,13 @@ rig <command> [subcommand] [flags]
 
 **Services availability**
 
-![rig status](docs/cli-status.png)
+![rig status](docs/assets/cli-status.png)
 
 *Every endpoint in your stack at a glance — gateway, services, and live availability in one command.*
 
 **Hardware usage**
 
-![rig stats](docs/cli-stats.png)
+![rig stats](docs/assets/cli-stats.png)
 
 *Full visibility on your setup — gateway status, active services, GPU and CPU memory utilisation for your running model.*
 
