@@ -93,7 +93,8 @@ All services are exposed under a single Traefik gateway on port 80, or with TLS 
 | GGUF inference | llama.cpp (PrismML Bonsai) | `/llama/v1` |
 | LLM inference | vLLM (Blackwell/sm_120 build) | `/vllm/v1` |
 | Specialized RTX 5090 inference | NInfer (pinned CUDA 13.1 build) | `/ninfer/v1` |
-| Active primary inference | vLLM, NInfer or llama.cpp | `/inference/v1` |
+| Long-context Qwen4 inference | Basalt (Qwen4-35B-A3B NVFP4, text + image input) | `/basalt/v1` |
+| Active primary inference | vLLM, NInfer, llama.cpp or Basalt | `/inference/v1` |
 | Image/Video generation | ComfyUI (GPU + CPU) | `/comfy` |
 | Utility models | Ollama (CPU/GPU) | `/ollama/v1/` |
 | Gateway | Traefik | `http://localhost:80`, `https://localhost:443` |
@@ -151,6 +152,37 @@ rig benchmark llama --type completion
 The preset uses a 64K context and one request slot. Stop vLLM/NInfer before
 starting llama; ComfyUI can stay running if the workloads fit in VRAM.
 See [llama.cpp setup and memory notes](services/llama/README.md).
+
+### Basalt — long-context Qwen4 on RTX 5090
+
+Basalt serves Qwen4-35B-A3B NVFP4 with text and image input. The preset is configured for **851,968 tokens** of context with one active request. This is a capacity limit, not a guarantee that a full-length conversation will fit in available memory.
+
+Download the model and expert profile, then start serving. The pinned Basalt image builds automatically on first use:
+
+```bash
+rig models install kaushikvira/Qwen4-35B-A3B-nvfp4-basalt \
+  --file Qwen4-35B-A3B-NVFP4.basalt
+
+rig models install kaushikvira/Qwen4-35B-A3B-nvfp4-basalt \
+  --file qwen4exp-40x256.prof
+
+# Stop the other primary backends before starting Basalt.
+rig basalt qwen4-35b-a3b
+rig status --basalt
+rig test prompt --basalt
+rig benchmark basalt --type completion
+```
+
+The context limit is experimental on a 32 GB GPU: monitor memory while filling the context, and reduce `BASALT_MAX_CONTEXT` in the preset if needed. The current Dockerfile builds all Basalt model targets with `BASALT_MODELS=all`.
+
+Endpoints:
+
+- Explicit proxy: `https://localhost/basalt/v1`
+- Active primary proxy: `https://localhost/inference/v1`
+- Direct host endpoint: `http://localhost:8084/v1`
+- Models and configured context: `http://localhost:8084/v1/models`
+
+Model loading can take time; follow it with `rig basalt logs`.
 
 ### NInfer on RTX 5090
 
