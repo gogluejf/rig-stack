@@ -46,7 +46,7 @@
 #                                 Truncated in place (file kept, size -> 0). No content lost.
 #
 # NEVER touched (intentional user data): model weights ($MODELS_ROOT),
-# workflows/comfyui config, roop output/, postgres, qdrant, datasets, lora.
+# workflows/comfyui config, roop output/, datasets, lora.
 #
 # What it expects: Docker running. roop-unleashed at ~/src/roop-unleashed.
 #                  DATA_ROOT from .env (default /data).
@@ -252,4 +252,4 @@ fi
 hr
 echo -e "${GREEN}Done.${RESET}"
 echo "  Untouched: model weights, workflows/comfyui config, roop output/,"
-echo "             postgres, qdrant, datasets, lora."
+echo "             datasets, lora."

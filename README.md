@@ -39,12 +39,6 @@ No cloud. No per-token costs. Just fast, secure local inference that unleashes y
 - **Native Blackwell builds**
   Unlock 40–60% more performance on modern GPUs (e.g. RTX 5090) with containerized nightly PyTorch builds targeting sm_120.
 
-- **Built-in RAG**
-  `/rag` endpoint powered by Qdrant, ready to plug into apps.
-
-- **Self-hosted prompt observability**
-  Langfuse traces every request. Nothing leaves your network.
-
 - **Trusted-network design**
   No auth overhead, no cloud dependency.
 
@@ -73,7 +67,6 @@ Basalt: user-reported throughput with speculative decoding; 832K = 851,968 token
 | Component | Status |
 |---|---|
 | ComfyUI | Benchmarks pending |
-| RAG API | Functional POC — planned rewrite as agentic proxy with web search and persistent LLM memory |
 
 **Test your inference**
 
@@ -103,8 +96,6 @@ All services are exposed under a single Traefik gateway on port 80, or with TLS 
 | Active primary inference | vLLM, NInfer or llama.cpp | `/inference/v1` |
 | Image/Video generation | ComfyUI (GPU + CPU) | `/comfy` |
 | Utility models | Ollama (CPU/GPU) | `/ollama/v1/` |
-| RAG API | FastAPI + Qdrant | `/rag/v1` |
-| Observability | Langfuse (self-hosted) | `/langfuse` |
 | Gateway | Traefik | `http://localhost:80`, `https://localhost:443` |
 
 ---
@@ -219,7 +210,7 @@ rig <command> [subcommand] [flags]
 
 ## Architecture
 
-A single endpoint, multiple services. Traefik routes incoming requests to the right backend — vLLM for LLM inference, ComfyUI for image generation, Ollama for utility models, and the RAG API for retrieval. All traffic flows through port 80 (or 443 with TLS). Langfuse made available to captures traces across every service you consume without any data leaving your network.
+A single endpoint, multiple services. Traefik routes incoming requests to the right backend — vLLM for LLM inference, ComfyUI for image generation, Ollama for utility models, and Basalt for long-context inference. All traffic flows through port 80 (or 443 with TLS).
 
 ![architecture](docs/architecture.png)
 
@@ -361,7 +352,7 @@ Note: Traefik reads `config/traefik/dynamic.yaml` only at startup — restart it
 Keep models, data, and Docker storage separate from the inference services themselves.
 I would recommend at least 2 TB of free space for a smooth experience, especially if you plan to work with larger models or multiple models simultaneously.
 Docker by itself with cache and images can easily consume 130 GB+. on my setup.
-I keep 800 GB free for models, the rest for my data and Docker storage, though this will be use when playing with comfy workflows and RAG.
+I keep 800 GB free for models, the rest for my data and Docker storage, though this will be used for ComfyUI workflows.
 
 If your server uses different paths than `/models`, `/data`, `/docker`, edit `.env`:
 
@@ -374,7 +365,7 @@ DOCKER_ROOT=/your/docker/path
 
 `DOCKER_ROOT` has two roles:
 
-- **Always used** for rig-stack control-plane bind mounts (for example Traefik/Qdrant config and active preset files).
+- **Always used** for rig-stack control-plane bind mounts (for example Traefik configuration and active preset files).
 - **Optionally used** for Docker engine + containerd storage during setup step 02, only if you explicitly confirm the relocation prompt.
 
 If Docker already runs other workloads on the host, keep existing engine/containerd roots unless you intentionally migrate data first.
@@ -397,7 +388,6 @@ The GPU builds target Blackwell/sm_120 (RTX 5090). For other NVIDIA GPUs, expect
 
 ## Roadmap
 
-- **Agent Gateway** — evolve the RAG endpoint into a full server-side agent: web search, Python sandbox, dynamic knowledge base, and persistent LLM memory
 - **MCP server** — expose your private AI cloud as an MCP tool layer, pluggable into any MCP-compatible client
 - **SGLang support** — add SGLang as an alternative inference backend alongside vLLM
 - **ComfyUI workflows** — manage and trigger workflows via `rig comfy workflow`

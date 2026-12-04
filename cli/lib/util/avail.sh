@@ -5,7 +5,7 @@
 
 # _service — returns the canonical service names.
 _service() {
-    printf '%s\n' "vllm" "ninfer" "llama" "basalt" "ollama" "rag" "comfyui"
+    printf '%s\n' "vllm" "ninfer" "llama" "basalt" "ollama" "comfyui"
 }
 
 # _service_avail — returns services currently running/callable.
@@ -44,7 +44,6 @@ _container_avail() {
         basalt)  printf '%s\n' "rig-basalt" ;;
         ninfer)  printf '%s\n' "rig-ninfer" ;;
         ollama)  printf '%s\n' "rig-ollama" ;;
-        rag)     printf '%s\n' "rig-rag-api" ;;
         comfyui) printf '%s\n' "rig-comfyui" "rig-comfyui-cpu" ;;
         *) return 1 ;;
     esac
@@ -90,7 +89,6 @@ _container_runtime() {
                 echo "cpu"
             fi
             ;;
-        rag)     echo "cpu" ;;
         comfyui)
             case "${container}" in
                 rig-comfyui-cpu) echo "cpu" ;;
@@ -116,7 +114,6 @@ _endpoint() {
         llama)   echo "/llama/v1" ;;
         basalt)  echo "/basalt/v1" ;;
         ollama)  echo "/ollama/v1" ;;
-        rag)     echo "/rag/v1" ;;
         comfyui) echo "/comfy" ;;
         *)       echo "-" ;;
     esac
@@ -177,7 +174,7 @@ except Exception:
 _model_avail() {
     local container
     case "${1:-}" in
-        vllm|ninfer|llama|basalt|ollama|rag)
+        vllm|ninfer|llama|basalt|ollama)
             # OpenAI-compatible /models; endpoint comes from _endpoint.
             curl -sf "$(_avail_proxy_base)$(_endpoint "${1}")/models" 2>/dev/null \
                 | _avail_json_model_ids | sed '/^$/d' || true
@@ -235,9 +232,6 @@ _model_active() {
             container="$(_container_running "ollama" 2>/dev/null || true)"
             [[ -n "${container}" ]] || return 0
             docker exec "${container}" ollama ps 2>/dev/null | awk 'NR>1 {print $1}' | sed '/^$/d' || true
-            ;;
-        rag)
-            _model_avail "rag"
             ;;
         comfyui)
             return 0

@@ -49,9 +49,6 @@ done
 
 echo -e "${CYAN}Pulling upstream images...${RESET}"
 docker pull ollama/ollama:latest
-docker pull qdrant/qdrant:latest
-docker pull langfuse/langfuse:latest
-docker pull postgres:16-alpine
 docker pull traefik:v3.1
 docker pull python:3.12-slim
 

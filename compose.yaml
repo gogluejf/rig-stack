@@ -1,7 +1,7 @@
 # rig-stack — Docker Compose
 #
 # All services are profile-gated. Only what you start runs.
-# Profiles: vllm, ninfer, llama, basalt, comfyui, comfyui-cpu, ollama, rag, observability, hf
+# Profiles: vllm, ninfer, llama, basalt, comfyui, comfyui-cpu, ollama, hf
 #
 # Traefik always runs as the unified gateway.
 #
@@ -281,96 +281,6 @@ services:
       - "traefik.http.middlewares.ollama-strip.stripprefix.prefixes=/ollama"
       - "traefik.http.routers.ollama.middlewares=ollama-strip"
       - "traefik.http.services.ollama.loadbalancer.server.port=11434"
-    logging: *default-logging
-
-  # ── RAG API ───────────────────────────────────────────────────────────────
-  rag-api:
-    build:
-      context: ./services/rag
-      dockerfile: Dockerfile
-    image: rig-rag-api:latest
-    container_name: rig-rag-api
-    profiles: [rag]
-    restart: unless-stopped
-    environment:
-      - CHAT_BASE_URL=http://rig-traefik/inference/v1
-      - EMBED_BASE_URL=http://rig-traefik/ollama/v1
-      - QDRANT_HOST=rig-qdrant
-      - QDRANT_PORT=6333
-    env_file:
-      - .env
-    volumes:
-      - ./services/rag/app:/app
-      - ${DATA_ROOT}/logs/rag:/logs
-    networks:
-      - rig-net
-    depends_on:
-      - qdrant
-    labels:
-      - "traefik.enable=true"
-      - "traefik.http.routers.rag.rule=PathPrefix(`/rag`)"
-      - "traefik.http.middlewares.rag-strip.stripprefix.prefixes=/rag"
-      - "traefik.http.routers.rag.middlewares=rag-strip"
-      - "traefik.http.services.rag.loadbalancer.server.port=8001"
-    logging: *default-logging
-
-  # ── Qdrant — vector DB for RAG ────────────────────────────────────────────
-  qdrant:
-    image: qdrant/qdrant:latest
-    container_name: rig-qdrant
-    profiles: [rag]
-    restart: unless-stopped
-    volumes:
-      - ${DATA_ROOT}/qdrant:/qdrant/storage
-      - ./config/qdrant/config.yaml:/qdrant/config/production.yaml:ro
-    networks:
-      - rig-net
-    logging: *default-logging
-
-  # ── Langfuse — observability ──────────────────────────────────────────────
-  langfuse:
-    image: langfuse/langfuse:2
-    container_name: rig-langfuse
-    profiles: [observability]
-    restart: unless-stopped
-    env_file:
-      - .env
-      - config/langfuse/langfuse.env.example
-    environment:
-      - DATABASE_URL=${DATABASE_URL}
-      - NEXTAUTH_URL=${NEXTAUTH_URL:-http://localhost:3000}
-      - NEXTAUTH_SECRET=${NEXTAUTH_SECRET}
-      - LANGFUSE_SECRET_KEY=${LANGFUSE_SECRET_KEY}
-      - LANGFUSE_SALT=${LANGFUSE_SALT}
-    volumes:
-      - ${DATA_ROOT}/logs/langfuse:/logs
-    networks:
-      - rig-net
-    depends_on:
-      - postgres
-    labels:
-      - "traefik.enable=true"
-      - "traefik.http.routers.langfuse.rule=PathPrefix(`/langfuse`)"
-      - "traefik.http.middlewares.langfuse-strip.stripprefix.prefixes=/langfuse"
-      - "traefik.http.routers.langfuse.middlewares=langfuse-strip"
-      - "traefik.http.services.langfuse.loadbalancer.server.port=3000"
-    logging: *default-logging
-
-  # ── Postgres — Langfuse backend only ──────────────────────────────────────
-  postgres:
-    image: postgres:16-alpine
-    container_name: rig-postgres
-    profiles: [observability]
-    restart: unless-stopped
-    environment:
-      - POSTGRES_USER=${POSTGRES_USER:-langfuse}
-      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD}
-      - POSTGRES_DB=${POSTGRES_DB:-langfuse}
-    volumes:
-      - ${DATA_ROOT}/postgres:/var/lib/postgresql/data
-      - ${DATA_ROOT}/logs/postgres:/logs
-    networks:
-      - rig-net
     logging: *default-logging
 
   # ── HF downloader — persistent huggingface-cli container ─────────────────

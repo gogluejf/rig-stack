@@ -72,12 +72,7 @@ create_dirs "${DATA_ROOT}" \
     logs/llama \
     logs/comfyui \
     logs/ollama \
-    logs/rag \
-    logs/langfuse \
-    logs/postgres \
     .cache \
-    qdrant \
-    postgres \
     backups
 
 # ── $DATA_ROOT/workflows/comfyui/extra_model_paths.yaml ───────────────────────

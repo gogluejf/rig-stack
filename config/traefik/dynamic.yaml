@@ -33,11 +33,6 @@ http:
         average: 200
         burst: 50
 
-    rag-strip:
-      stripPrefix:
-        prefixes:
-          - /rag
-
     ollama-strip:
       stripPrefix:
         prefixes:
@@ -47,11 +42,6 @@ http:
       stripPrefix:
         prefixes:
           - /comfy
-
-    langfuse-strip:
-      stripPrefix:
-        prefixes:
-          - /langfuse
 
     ninfer-strip:
       stripPrefix:
@@ -124,15 +114,6 @@ http:
         - web
         - websecure
 
-    rag:
-      rule: "PathPrefix(`/rag`)"
-      middlewares:
-        - rag-strip
-      service: rag
-      entryPoints:
-        - web
-        - websecure
-
     ollama:
       rule: "PathPrefix(`/ollama`)"
       middlewares:
@@ -147,15 +128,6 @@ http:
       middlewares:
         - comfyui-strip
       service: comfyui
-      entryPoints:
-        - web
-        - websecure
-
-    langfuse:
-      rule: "PathPrefix(`/langfuse`)"
-      middlewares:
-        - langfuse-strip
-      service: langfuse
       entryPoints:
         - web
         - websecure
@@ -217,11 +189,6 @@ http:
         servers:
           - url: "http://rig-vllm:8000"
 
-    rag:
-      loadBalancer:
-        servers:
-          - url: "http://rig-rag-api:8001"
-
     ollama:
       loadBalancer:
         servers:
@@ -236,9 +203,4 @@ http:
         servers:
           - url: "http://rig-comfyui:8188"
           - url: "http://rig-comfyui-cpu:8188"
-
-    langfuse:
-      loadBalancer:
-        servers:
-          - url: "http://rig-langfuse:3000"
 

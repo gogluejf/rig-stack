@@ -49,7 +49,7 @@ _rig_completions() {
 
     # ── Level 1: top-level command ────────────────────────────────────────────
     if [[ "${cword}" -eq 1 ]]; then
-        COMPREPLY=($(compgen -W "serve ninfer llama basalt comfy ollama rag models infra status stats benchmark test --help" -- "${cur}"))
+        COMPREPLY=($(compgen -W "serve ninfer llama basalt comfy ollama models infra status stats benchmark test --help" -- "${cur}"))
         return
     fi
 
@@ -178,12 +178,6 @@ _rig_completions() {
         esac
         ;;
 
-    # ── rig rag ───────────────────────────────────────────────────────────────
-    rag)
-        [[ "${cword}" -eq 2 ]] && \
-            COMPREPLY=($(compgen -W "start stop logs status --help" -- "${cur}"))
-        ;;
-
     # ── rig models ────────────────────────────────────────────────────────────
     models)
         if [[ "${cword}" -eq 2 ]]; then
@@ -262,17 +256,17 @@ _rig_completions() {
 
         case "${sub}" in
             start|stop)
-                COMPREPLY=($(compgen -W "hf qdrant langfuse traefik all" -- "${cur}"))
+                COMPREPLY=($(compgen -W "hf traefik all" -- "${cur}"))
                 ;;
             logs)
-                COMPREPLY=($(compgen -W "hf qdrant langfuse postgres traefik" -- "${cur}"))
+                COMPREPLY=($(compgen -W "hf traefik" -- "${cur}"))
                 ;;
         esac
         ;;
 
     # ── rig status / stats ────────────────────────────────────────────────────
     status)
-        [[ "${cword}" -eq 2 ]] && COMPREPLY=($(compgen -W "--vllm --ninfer --llama --ollama --comfy --rag --help" -- "${cur}"))
+        [[ "${cword}" -eq 2 ]] && COMPREPLY=($(compgen -W "--vllm --ninfer --llama --basalt --ollama --comfy --help" -- "${cur}"))
         ;;
     stats)
         [[ "${cword}" -eq 2 ]] && COMPREPLY=($(compgen -W "--help" -- "${cur}"))
@@ -329,7 +323,7 @@ _rig_completions() {
 
         if [[ "${sub}" == "logs" ]]; then
             if [[ "${prev}" == "--service" ]]; then
-                COMPREPLY=($(compgen -W "vllm ninfer llama ollama rag" -- "${cur}"))
+                COMPREPLY=($(compgen -W "vllm ninfer llama basalt ollama" -- "${cur}"))
             else
                 _rig_contains "--service" "${words[@]}" || \
                     COMPREPLY=($(compgen -W "--service" -- "${cur}"))
@@ -364,7 +358,7 @@ _rig_completions() {
         # Level 3: flags per subcommand
         case "${tsub}" in
             chat|prompt|chunk)
-                local flags="--vllm --ollama --rag --help"
+                local flags="--vllm --ninfer --llama --basalt --ollama --help"
                 _rig_contains "--thinking" "${words[@]}" || flags+=" --thinking"
                 COMPREPLY=($(compgen -W "${flags}" -- "${cur}"))
                 ;;
@@ -378,7 +372,7 @@ _rig_completions() {
                 if [[ "${has_img}" == false && "${cur}" != --* ]]; then
                     COMPREPLY=($(compgen -f -- "${cur}"))
                 else
-                    local flags="--vllm --ninfer --llama --ollama --rag --help"
+                    local flags="--vllm --ninfer --llama --basalt --ollama --help"
                     _rig_contains "--thinking" "${words[@]}" || flags+=" --thinking"
                     COMPREPLY=($(compgen -W "${flags}" -- "${cur}"))
                 fi

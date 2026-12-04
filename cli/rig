@@ -27,7 +27,6 @@ source "${CLI_DIR}/lib/llama.sh"
 source "${CLI_DIR}/lib/basalt.sh"
 source "${CLI_DIR}/lib/comfy.sh"
 source "${CLI_DIR}/lib/ollama.sh"
-source "${CLI_DIR}/lib/rag.sh"
 source "${CLI_DIR}/lib/models.sh"
 source "${CLI_DIR}/lib/status.sh"
 source "${CLI_DIR}/lib/stats.sh"
@@ -97,16 +96,13 @@ print_help() {
     _help_cmd_row "" "" "${DIM}stop | logs${RESET}" "stop | logs" "stop Ollama or follow its logs"
     _help_cmd_row "" "" "${DIM}list${RESET}" "list" "list installed Ollama models"
     echo ""
-    _help_cmd_row "${BOLD}rag${RESET}" "rag" "${DIM}[start]${RESET}" "[start]" "start RAG API + Qdrant"
-    _help_cmd_row "" "" "${DIM}stop | logs${RESET}" "stop | logs" "stop RAG or follow API logs"
-    echo ""
     _help_cmd_row "${BOLD}models${RESET}" "models" "${DIM}[list]${RESET}" "[list]" "list all installed models"
     _help_cmd_row "" "" "${DIM}init${RESET} ${YELLOW_SOFT}[--all|--minimal]${RESET}" "init [--all|--minimal]" "install a curated model bundle"
     _help_cmd_row "" "" "${DIM}install${RESET} ${CYAN}<source>${RESET}" "install <source>" "install one model from HuggingFace, Ollama, or ComfyUI Manager"
     _help_cmd_row "" "" "${DIM}show${RESET} ${CYAN}<source>${RESET}" "show <source>" "show one model (use --type for Ollama or ComfyUI)"
     _help_cmd_row "" "" "${DIM}remove${RESET} ${CYAN}<source>${RESET}" "remove <source>" "remove one model (use --type for Ollama or ComfyUI)"
     echo ""
-    _help_cmd_row "${BOLD}infra${RESET}" "infra" "${DIM}[status]${RESET}" "[status]" "show infrastructure services (hf, qdrant, langfuse, traefik)"
+    _help_cmd_row "${BOLD}infra${RESET}" "infra" "${DIM}[status]${RESET}" "[status]" "show infrastructure services (hf, traefik)"
     _help_cmd_row "" "" "${DIM}start${RESET} ${CYAN}<service|all>${RESET}" "start <service|all>" "start an infrastructure service"
     _help_cmd_row "" "" "${DIM}stop${RESET} ${CYAN}<service|all>${RESET}" "stop <service|all>" "stop an infrastructure service"
     _help_cmd_row "" "" "${DIM}logs${RESET} ${CYAN}<service>${RESET}" "logs <service>" "follow infrastructure service logs"
@@ -145,7 +141,6 @@ case "${COMMAND}" in
     basalt)     cmd_basalt "$@" ;;
     comfy)      cmd_comfy "$@" ;;
     ollama)     cmd_ollama "$@" ;;
-    rag)        cmd_rag "$@" ;;
     models)     cmd_models "$@" ;;
     infra)      cmd_infra "$@" ;;
     status)     cmd_status "$@" ;;

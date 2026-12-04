@@ -39,9 +39,9 @@ cmd_test() {
                 _test_help
                 return 0
                 ;;
-            --vllm|--ninfer|--llama|--basalt|--ollama|--rag)
+            --vllm|--ninfer|--llama|--basalt|--ollama)
                 if [[ ${service_count} -gt 0 ]]; then
-                    echo -e "${RED}Choose one service flag only: --vllm | --ninfer | --llama | --basalt | --ollama | --rag${RESET}"
+                    echo -e "${RED}Choose one service flag only: --vllm | --ninfer | --llama | --basalt | --ollama${RESET}"
                     return 1
                 fi
                 service="${1#--}"
@@ -131,7 +131,7 @@ _test_help() {
     echo -e "    ${CYAN}chunk${RESET}                             ${DIM}stream raw JSONL chunks${RESET}"
     echo -e "    ${CYAN}vision${RESET} ${CYAN}<img_path>${RESET}                 ${DIM}vision inference test${RESET}"
     echo ""
-    echo -e "    ${YELLOW_SOFT}--vllm${RESET} | ${YELLOW_SOFT}--ninfer${RESET} | ${YELLOW_SOFT}--llama${RESET} | ${YELLOW_SOFT}--ollama${RESET} | ${YELLOW_SOFT}--rag${RESET}  ${DIM}service target (auto-detects sole primary backend)${RESET}"
+    echo -e "    ${YELLOW_SOFT}--vllm${RESET} | ${YELLOW_SOFT}--ninfer${RESET} | ${YELLOW_SOFT}--llama${RESET} | ${YELLOW_SOFT}--ollama${RESET} | ${YELLOW_SOFT}--basalt${RESET}  ${DIM}service target (auto-detects sole primary backend)${RESET}"
     echo -e "    ${YELLOW_SOFT}--thinking${RESET}                        ${DIM}pass enable_thinking to the model${RESET}"
     echo -e "    ${YELLOW_SOFT}--help${RESET}                            ${DIM}show this help${RESET}"
     echo ""
@@ -139,7 +139,7 @@ _test_help() {
     echo -e "  rig test chat"
     echo -e "  rig test chat ${YELLOW_SOFT}--ollama --thinking${RESET}"
     echo -e "  rig test vision ${CYAN}./img.png${RESET} ${YELLOW_SOFT}--thinking${RESET}"
-    echo -e "  rig test prompt ${YELLOW_SOFT}--rag --thinking${RESET}"
+    echo -e "  rig test prompt ${YELLOW_SOFT}--basalt --thinking${RESET}"
     echo -e "  rig test chunk ${YELLOW_SOFT}--ollama${RESET}"
     echo ""
 }

@@ -56,7 +56,6 @@ _ENDPOINTS: dict[str, str] = {
     "ninfer":  "/ninfer/v1",
     "llama":   "/llama/v1",
     "ollama":  "/ollama/v1",
-    "rag":     "/rag/v1",
     "comfyui": "/comfy",
 }
 

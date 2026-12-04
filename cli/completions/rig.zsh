@@ -53,9 +53,8 @@ _rig_commands() {
         'basalt:Manage Basalt Qwen4 NVFP4 serving'
         'comfy:Manage ComfyUI image generation'
         'ollama:Manage Ollama (local models)'
-        'rag:Manage RAG API and Qdrant'
         'models:Install and manage models'
-        'infra:Manage infrastructure services (hf, qdrant, langfuse, traefik)'
+        'infra:Manage infrastructure services (hf, traefik)'
         'status:Show active services and models'
         'stats:Show GPU stats and container metrics'
         'benchmark:Run benchmark matrix and view logs'
@@ -81,7 +80,7 @@ _rig_test() {
         '--ninfer[Target NInfer]'
         '--llama[Target llama.cpp]'
         '--ollama[Target Ollama]'
-        '--rag[Target RAG]'
+        '--basalt[Target Basalt]'
         '--thinking[Enable model thinking]'
         '--help[Show help]'
     )
@@ -158,7 +157,7 @@ _rig_benchmark() {
 
     if [[ "${words[2]}" == "logs" ]]; then
         if [[ "${words[CURRENT-1]}" == "--service" ]]; then
-            _values 'service' vllm ninfer llama basalt ollama rag
+            _values 'service' vllm ninfer llama basalt ollama
         else
             _values 'logs flags' '--service[Filter log by service name]'
         fi
@@ -364,22 +363,6 @@ _rig_ollama() {
     esac
 }
 
-_rig_rag() {
-    local -a subcmds=(
-        'start:Start RAG API + Qdrant'
-        'stop:Stop RAG API + Qdrant'
-        'logs:Follow RAG API logs'
-        'status:Show RAG API health'
-    )
-    _arguments -C \
-        '--help[Show help]' \
-        '1: :->subcmd'
-
-    case "${state}" in
-    subcmd) _describe 'subcommand' subcmds ;;
-    esac
-}
-
 _rig_models_cmd() {
     # rig models [list] | init <mode> | install <src> [--file] [--type] | show <source> | remove <source>
     local -a subcmds=(
@@ -469,8 +452,6 @@ _rig_infra() {
     )
     local -a services=(
         'hf:HuggingFace downloader (rig-hf)'
-        'qdrant:Vector database (rig-qdrant)'
-        'langfuse:LLM observability (rig-langfuse + rig-postgres)'
         'traefik:Unified gateway (rig-traefik)'
         'all:All of the above'
     )
@@ -491,9 +472,6 @@ _rig_infra() {
         logs)
             local -a log_services=(
                 'hf:HuggingFace downloader'
-                'qdrant:Vector database'
-                'langfuse:Observability application'
-                'postgres:Langfuse database'
                 'traefik:Unified gateway'
             )
             _describe 'service' log_services
@@ -523,13 +501,12 @@ _rig() {
         basalt)  _rig_basalt ;;
         comfy)   _rig_comfy ;;
         ollama)  _rig_ollama ;;
-        rag)     _rig_rag ;;
         models)  _rig_models_cmd ;;
         infra)   _rig_infra ;;
         benchmark) _rig_benchmark ;;
         test)    _rig_test ;;
         status)
-            _arguments '--vllm[Detailed vLLM view]' '--ninfer[Detailed NInfer view]' '--llama[Detailed llama.cpp view]' '--ollama[Detailed Ollama view]' '--comfy[Detailed ComfyUI view]' '--rag[Detailed RAG view]' '--help[Show help]'
+            _arguments '--vllm[Detailed vLLM view]' '--ninfer[Detailed NInfer view]' '--llama[Detailed llama.cpp view]' '--ollama[Detailed Ollama view]' '--comfy[Detailed ComfyUI view]' '--basalt[Detailed Basalt view]' '--help[Show help]'
             ;;
         stats) ;;
 

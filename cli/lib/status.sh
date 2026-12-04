@@ -7,9 +7,9 @@ cmd_status() {
     local detail=""
     while [[ $# -gt 0 ]]; do
         case "$1" in
-            --vllm|--ninfer|--llama|--ollama|--comfy|--rag)
+            --vllm|--ninfer|--llama|--ollama|--comfy|--basalt)
                 if [[ -n "${detail}" ]]; then
-                    echo -e "${RED}Choose one detail flag only: --vllm | --ninfer | --llama | --ollama | --comfy | --rag${RESET}"
+                    echo -e "${RED}Choose one detail flag only: --vllm | --ninfer | --llama | --ollama | --comfy | --basalt${RESET}"
                     exit 1
                 fi
                 detail="$1"
@@ -33,7 +33,7 @@ cmd_status() {
         --llama) _status_detail_llama ;;
         --ollama) _status_detail_ollama ;;
         --comfy)  _status_detail_comfy ;;
-        --rag)    _status_detail_rag ;;
+        --basalt) _status_detail_basalt ;;
         *)        _status_summary ;;
     esac
 }
@@ -48,7 +48,7 @@ _status_help() {
     echo -e "    ${YELLOW_SOFT}--ninfer${RESET}                            ${DIM}detailed NInfer view${RESET}"
     echo -e "    ${YELLOW_SOFT}--ollama${RESET}                            ${DIM}detailed Ollama view${RESET}"
     echo -e "    ${YELLOW_SOFT}--comfy${RESET}                             ${DIM}detailed ComfyUI view${RESET}"
-    echo -e "    ${YELLOW_SOFT}--rag${RESET}                               ${DIM}detailed RAG API view${RESET}"
+    echo -e "    ${YELLOW_SOFT}--basalt${RESET}                             ${DIM}detailed Basalt view${RESET}"
     echo -e "    ${YELLOW_SOFT}--help${RESET}                              ${DIM}show this help${RESET}"
     echo ""
     echo -e "${GREEN}Examples:${RESET}"
@@ -56,7 +56,7 @@ _status_help() {
     echo -e "  rig status ${YELLOW_SOFT}--vllm${RESET}"
     echo -e "  rig status ${YELLOW_SOFT}--ollama${RESET}"
     echo -e "  rig status ${YELLOW_SOFT}--comfy${RESET}"
-    echo -e "  rig status ${YELLOW_SOFT}--rag${RESET}"
+    echo -e "  rig status ${YELLOW_SOFT}--basalt${RESET}"
     echo ""
 }
 
@@ -417,7 +417,7 @@ _status_plain_state() {
 
 _status_summary() {
     local vllm_container ninfer_container llama_container basalt_container comfy_container
-    local vllm_state ninfer_state llama_state basalt_state comfy_state ollama_state rag_state qdrant_state langfuse_state postgres_state traefik_state hf_state
+    local vllm_state ninfer_state llama_state basalt_state comfy_state ollama_state traefik_state hf_state
     local vllm_model="" ninfer_model="" llama_model="" basalt_model="" ollama_model=""
     local gpu_util="-" gpu_temp="-" cpu_util="-" cpu_temp="-"
     # Memory variables now hold key=value pairs
@@ -427,11 +427,7 @@ _status_summary() {
     local basalt_vram="-" basalt_dram="-"
     local comfy_vram="-" comfy_dram="-"
     local ollama_vram="-" ollama_dram="-"
-    local rag_vram="-" rag_dram="-"
     local traefik_vram="-" traefik_dram="-"
-    local qdrant_vram="-" qdrant_dram="-"
-    local langfuse_vram="-" langfuse_dram="-"
-    local postgres_vram="-" postgres_dram="-"
     local hf_vram="-" hf_dram="-"
 
     vllm_container="$(_status_vllm_container 2>/dev/null || true)"
@@ -446,10 +442,6 @@ _status_summary() {
     basalt_state="$(_status_state "${basalt_container}")"
     comfy_state="$(_status_state "${comfy_container}")"
     ollama_state="$(_status_state "rig-ollama")"
-    rag_state="$(_status_state "rig-rag-api")"
-    qdrant_state="$(_status_state "rig-qdrant")"
-    langfuse_state="$(_status_state "rig-langfuse")"
-    postgres_state="$(_status_state "rig-postgres")"
     traefik_state="$(_status_state "rig-traefik")"
     hf_state="$(_status_state "rig-hf")"
 
@@ -529,14 +521,6 @@ _status_summary() {
         esac
     done < <(_status_memory_for "rig-ollama" "$(_status_ollama_runtime)")
 
-    # Parse rag memory
-    while IFS='=' read -r key val; do
-        case "${key}" in
-            vram) rag_vram="${val}" ;;
-            dram) rag_dram="${val}" ;;
-        esac
-    done < <(_status_memory_for "rig-rag-api" "$(_service_runtime "rag")")
-
     # Parse traefik memory
     while IFS='=' read -r key val; do
         case "${key}" in
@@ -544,30 +528,6 @@ _status_summary() {
             dram) traefik_dram="${val}" ;;
         esac
     done < <(_status_memory_for "rig-traefik" "CPU")
-
-    # Parse qdrant memory
-    while IFS='=' read -r key val; do
-        case "${key}" in
-            vram) qdrant_vram="${val}" ;;
-            dram) qdrant_dram="${val}" ;;
-        esac
-    done < <(_status_memory_for "rig-qdrant" "CPU")
-
-    # Parse langfuse memory
-    while IFS='=' read -r key val; do
-        case "${key}" in
-            vram) langfuse_vram="${val}" ;;
-            dram) langfuse_dram="${val}" ;;
-        esac
-    done < <(_status_memory_for "rig-langfuse" "CPU")
-
-    # Parse postgres memory
-    while IFS='=' read -r key val; do
-        case "${key}" in
-            vram) postgres_vram="${val}" ;;
-            dram) postgres_dram="${val}" ;;
-        esac
-    done < <(_status_memory_for "rig-postgres" "CPU")
 
     # Parse hf memory
     while IFS='=' read -r key val; do
@@ -664,15 +624,6 @@ _status_summary() {
         "$(_status_field 12 "$(_status_value_if_running "${comfy_state}" "${comfy_vram}")")" \
         "$(_status_field 12 "$(_status_value_if_running "${comfy_state}" "${comfy_dram}")")" \
         "$(_status_icon "${comfy_state}")" "$(_status_label "${comfy_state}")"
-    printf "  %b %b %b %b %b %b %b %b %b\n" \
-        "$(_status_field 12 "rag")" \
-        "$(_status_field 24 "-")" \
-        "$(_status_field 8  "$(_status_value_if_running "${rag_state}" "$(_service_runtime "rag")")")" \
-        "$(_status_field 8  "-")" \
-        "$(_status_field 16 "$(_status_value_if_running "${rag_state}" "$(_endpoint "rag")")")" \
-        "$(_status_field 12 "$(_status_value_if_running "${rag_state}" "${rag_vram}")")" \
-        "$(_status_field 12 "$(_status_value_if_running "${rag_state}" "${rag_dram}")")" \
-        "$(_status_icon "${rag_state}")" "$(_status_label "${rag_state}")"
     echo ""
 
     print_header "Backing services"
@@ -694,27 +645,6 @@ _status_summary() {
         "$(_status_field 12 "-")" \
         "$(_status_icon "${traefik_state}")" "$(_status_label "${traefik_state}")"
     printf "  %b %b %b %b %b %b %b\n" \
-        "$(_status_field 12 "qdrant")" \
-        "$(_status_field 30 "$(_status_value_if_running "${qdrant_state}" "http://rig-qdrant:6333")")" \
-        "$(_status_field 12 "-")" \
-        "$(_status_field 12 "$(_status_value_if_running "${qdrant_state}" "${qdrant_vram}")")" \
-        "$(_status_field 12 "$(_status_value_if_running "${qdrant_state}" "${qdrant_dram}")")" \
-        "$(_status_icon "${qdrant_state}")" "$(_status_label "${qdrant_state}")"
-    printf "  %b %b %b %b %b %b %b\n" \
-        "$(_status_field 12 "langfuse")" \
-        "$(_status_field 30 "$(_status_value_if_running "${langfuse_state}" "http://rig-langfuse:3000")")" \
-        "$(_status_field 12 "$(_status_value_if_running "${langfuse_state}" "/langfuse")")" \
-        "$(_status_field 12 "$(_status_value_if_running "${langfuse_state}" "${langfuse_vram}")")" \
-        "$(_status_field 12 "$(_status_value_if_running "${langfuse_state}" "${langfuse_dram}")")" \
-        "$(_status_icon "${langfuse_state}")" "$(_status_label "${langfuse_state}")"
-    printf "  %b %b %b %b %b %b %b\n" \
-        "$(_status_field 12 "postgres")" \
-        "$(_status_field 30 "$(_status_value_if_running "${postgres_state}" "postgres://rig-postgres:5432")")" \
-        "$(_status_field 12 "-")" \
-        "$(_status_field 12 "$(_status_value_if_running "${postgres_state}" "${postgres_vram}")")" \
-        "$(_status_field 12 "$(_status_value_if_running "${postgres_state}" "${postgres_dram}")")" \
-        "$(_status_icon "${postgres_state}")" "$(_status_label "${postgres_state}")"
-    printf "  %b %b %b %b %b %b %b\n" \
         "$(_status_field 12 "hf")" \
         "$(_status_field 30 "-")" \
         "$(_status_field 12 "-")" \
@@ -731,7 +661,7 @@ _status_summary() {
         echo -e "${RED}${BOLD}WARNING: Multiple primary backends share GPU memory and /inference routing.${RESET}"
         echo ""
     fi
-    echo -e "${DIM}Details: rig status --vllm | --ninfer | --llama | --ollama | --comfy | --rag${RESET}"
+    echo -e "${DIM}Details: rig status --vllm | --ninfer | --llama | --ollama | --comfy | --basalt${RESET}"
     echo ""
 }
 
@@ -1104,54 +1034,19 @@ _status_detail_comfy() {
     echo ""
 }
 
-_status_detail_rag() {
-    local state="" models="" endpoints="" aux=""
-    local cpu_util="-" cpu_temp="-"
-    local vram="-" dram="-"
-
-    state="$(_status_state "rig-rag-api")"
-    # Prefetch container stats in parent shell so subshells can use cached values
-    _status_prefetch_container_stats
-    # Parse memory output for VRAM and DRAM
-    while IFS='=' read -r key val; do
-        case "${key}" in
-            vram) vram="${val}" ;;
-            dram) dram="${val}" ;;
-        esac
-    done < <(_status_memory_for "rig-rag-api" "$(_service_runtime "rag")")
+_status_detail_basalt() {
+    local state models="-"
+    state="$(_status_state "rig-basalt")"
     if [[ "${state}" == "running" ]]; then
-        models="$(_model_avail "rag")"
-        endpoints=$'GET  /rag/v1/models\nPOST /rag/v1/chat/completions\nPOST /rag/v1/embeddings'
-        aux=$'GET  /rag/health\nGET  /rag/docs\nGET  /rag/openapi.json\nGET  /rag/redoc\nPOST /rag/chat\nPOST /rag/embed'
-    else
-        models="-"
-        endpoints="-"
-        aux="-"
+        models="$(_model_avail basalt)"
     fi
-    [[ -n "${models}" ]] || models="-"
-
-    while IFS='=' read -r key val; do
-        case "${key}" in
-            temp) cpu_temp="${val}" ;;
-            util) cpu_util="${val}" ;;
-        esac
-    done < <(_host_cpu_metrics)
-
-    echo ""
-    print_header "RAG API status"
+    print_header "Basalt status"
     hr 108
     _status_metadata_line "status" "$(_status_icon "${state}") $(_status_label "${state}")"
-    _status_metadata_line "container" "$(_status_value_if_running "${state}" "rig-rag-api")"
-    _status_metadata_line "runtime" "$(_status_value_if_running "${state}" "$(_service_runtime "rag")")"
-    _status_metadata_line "route" "$(_status_value_if_running "${state}" "$(_avail_proxy_base)/rag/v1")"
-    _status_metadata_line "VRAM usage" "$(_status_value_if_running "${state}" "${vram}")"
-    _status_metadata_line "DRAM usage" "$(_status_value_if_running "${state}" "${dram}")"
-    _status_metric_line "cpu temp" "$(_status_value_if_running "${state}" "${cpu_temp}")"
-    _status_metric_line "cpu util" "$(_status_value_if_running "${state}" "${cpu_util}")"
-    echo ""
-    
-    print_header "Endpoints"
-    echo ""
-    _status_print_triptych "${endpoints}" "${aux}" "${models}"
+    _status_metadata_line "container" "$(_status_value_if_running "${state}" "rig-basalt")"
+    _status_metadata_line "runtime" "GPU"
+    _status_metadata_line "route" "$(_avail_proxy_base)/basalt/v1"
+    _status_metadata_line "direct" "http://localhost:${BASALT_PORT:-8084}/v1"
+    _status_metadata_line "models" "${models:--}"
     echo ""
 }
