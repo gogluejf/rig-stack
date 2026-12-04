@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="docs/assets/rig-stack-logo-header.png" alt="rig-stack" width="400">
+</p>
+
 # RigStack
 
 ## Turn your GPU into a managed private AI cloud.
