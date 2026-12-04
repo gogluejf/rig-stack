@@ -1,0 +1,197 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="900" viewBox="0 0 1280 900" role="img" aria-label="rig-stack architecture">
+  <defs>
+    <style>
+      @import url('https://fonts.googleapis.com/css2?family=Segoe+UI&amp;display=swap');
+      text { font-family: 'Segoe UI', system-ui, -apple-system, 'Helvetica Neue', Arial, sans-serif; }
+      .mono { font-family: ui-monospace, 'Cascadia Code', 'JetBrains Mono', Menlo, Consolas, monospace; }
+
+      .bg        { fill: #352830; }
+      .frame     { fill: none; stroke: rgba(240,192,64,0.14); stroke-width: 1.5; }
+      .hostbox   { fill: #2a1f28; stroke: rgba(240,192,64,0.18); stroke-width: 1.5; }
+
+      .card      { stroke-width: 1.5; }
+      .c-gateway { fill: #3e2f38; stroke: #f0c040; }
+      .c-vllm    { fill: #3e2f38; stroke: #f0c040; }
+      .c-ninfer  { fill: #3e2f38; stroke: #f08912; }
+      .c-basalt  { fill: #3e2f38; stroke: #f08912; }
+      .c-llama   { fill: #3e2f38; stroke: #b8922a; }
+      .c-ollama  { fill: #3e2f38; stroke: #a89aa2; }
+      .c-comfy   { fill: #3e2f38; stroke: #f5a623; }
+      .c-vol     { fill: #241a20; stroke: rgba(240,192,64,0.14); }
+      .c-cli     { fill: #241a20; stroke: rgba(240,192,64,0.22); }
+
+      .t-title   { fill: #f4e8e0; font-size: 19px; font-weight: 600; }
+      .t-sub     { fill: #a89aa2; font-size: 12.5px; }
+      .t-route   { fill: #f0c040; font-size: 12px; font-weight: 600; }
+      .t-h1      { fill: #f4e8e0; font-size: 26px; font-weight: 700; }
+      .t-h2      { fill: #a89aa2; font-size: 13.5px; }
+      .t-kicker  { fill: #f08912; font-size: 11.5px; font-weight: 700; letter-spacing: 2px; }
+      .t-gold    { fill: #f0c040; }
+      .t-dim     { fill: #a89aa2; }
+      .t-body    { fill: #f4e8e0; font-size: 12.5px; }
+
+      .flow      { stroke: rgba(240,192,64,0.45); stroke-width: 1.6; fill: none; }
+      .flow-soft { stroke: rgba(168,154,162,0.30); stroke-width: 1.4; fill: none; stroke-dasharray: 4 4; }
+      .rule      { stroke: rgba(240,192,64,0.14); stroke-width: 1; }
+
+      .pill      { fill: rgba(240,192,64,0.10); stroke: rgba(240,192,64,0.22); stroke-width: 1; }
+      .pill-o    { fill: rgba(240,137,18,0.10); stroke: rgba(240,137,18,0.26); stroke-width: 1; }
+      .pill-d    { fill: rgba(168,154,162,0.08); stroke: rgba(168,154,162,0.20); stroke-width: 1; }
+    </style>
+
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="rgba(240,192,64,0.55)"/>
+    </marker>
+    <marker id="arrow-soft" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="rgba(168,154,162,0.45)"/>
+    </marker>
+  </defs>
+
+  <!-- ═══ Canvas ═══ -->
+  <rect class="bg" x="0" y="0" width="1280" height="900" rx="0"/>
+
+  <!-- ═══ Header ═══ -->
+  <g transform="translate(56,44)">
+    <!-- rig-stack wordmark logo -->
+    <image href="assets/rig-stack-logo.png" x="0" y="-22" width="230" height="76" preserveAspectRatio="xMinYMid meet"/>
+    <text class="t-h2" x="248" y="30">NVIDIA GeForce RTX 5090 · Ubuntu 24.04 · your private AI cloud</text>
+    <text class="t-kicker" x="900" y="14">SQUID-OS FAMILY</text>
+  </g>
+  <line class="rule" x1="56" y1="104" x2="1224" y2="104"/>
+
+  <!-- ═══ Control plane band ═══ -->
+  <g transform="translate(56,132)">
+    <rect class="c-cli card" x="0" y="0" width="1168" height="66" rx="12"/>
+    <image href="assets/rig-stack-mark.png" x="22" y="8" width="32" height="39" preserveAspectRatio="xMidYMid meet" opacity="0.95"/>
+    <text class="t-title" x="68" y="30" font-size="17">rig — unified control plane</text>
+    <text class="t-sub" x="68" y="50">serve · ninfer · basalt · llama · comfy · ollama · models · infra · benchmark · test · status · stats</text>
+    <text class="t-mono t-route" x="1000" y="30" font-size="11">$ rig status</text>
+    <text class="t-mono t-dim" x="1000" y="50" font-size="11">GPU · VRAM · routes</text>
+  </g>
+
+  <!-- ═══ Gateway ═══ -->
+  <g transform="translate(452,228)">
+    <rect class="c-gateway card" x="0" y="0" width="376" height="72" rx="12"/>
+    <text class="t-title" x="188" y="30" text-anchor="middle">Traefik gateway</text>
+    <text class="t-sub" x="188" y="52" text-anchor="middle">single unified port · path-prefix routing</text>
+  </g>
+
+  <!-- gateway fan-out -->
+  <g>
+    <path class="flow" d="M 540 300 L 540 326 L 176 326 L 176 352" marker-end="url(#arrow)"/>
+    <path class="flow" d="M 600 300 L 600 352" marker-end="url(#arrow)"/>
+    <path class="flow" d="M 680 300 L 680 352" marker-end="url(#arrow)"/>
+    <path class="flow" d="M 740 300 L 740 326 L 1104 326 L 1104 352" marker-end="url(#arrow)"/>
+  </g>
+
+  <!-- ═══ Inference services row ═══ -->
+  <!-- vLLM -->
+  <g transform="translate(56,352)">
+    <rect class="c-vllm card" x="0" y="0" width="240" height="150" rx="12"/>
+    <text class="t-title" x="20" y="32">vLLM</text>
+    <text class="t-route mono" x="20" y="54">/vllm  ·  /inference</text>
+    <line class="rule" x1="20" y1="66" x2="220" y2="66"/>
+    <text class="t-body" x="20" y="88">OpenAI-compatible · GPU</text>
+    <text class="t-sub" x="20" y="108">Qwen3.5 / 3.6 / 3.8-27B</text>
+    <text class="t-sub" x="20" y="126">Gemma4-31B · GLM-4.7</text>
+  </g>
+
+  <!-- NInfer -->
+  <g transform="translate(316,352)">
+    <rect class="c-ninfer card" x="0" y="0" width="240" height="150" rx="12"/>
+    <text class="t-title" x="20" y="32">NInfer</text>
+    <text class="t-route mono" x="20" y="54">/ninfer</text>
+    <line class="rule" x1="20" y1="66" x2="220" y2="66"/>
+    <text class="t-body" x="20" y="88">pinned upstream · GPU</text>
+    <text class="t-sub" x="20" y="108">Qwen3.8-27B NVFP4</text>
+    <text class="t-sub" x="20" y="126">240K ctx · MTP · vision</text>
+  </g>
+
+  <!-- Basalt -->
+  <g transform="translate(576,352)">
+    <rect class="c-basalt card" x="0" y="0" width="240" height="150" rx="12"/>
+    <text class="t-title" x="20" y="32">Basalt</text>
+    <text class="t-route mono" x="20" y="54">/basalt</text>
+    <line class="rule" x1="20" y1="66" x2="220" y2="66"/>
+    <text class="t-body" x="20" y="88">long-context · GPU</text>
+    <text class="t-sub" x="20" y="108">Qwen4-35B-A3B NVFP4</text>
+    <text class="t-sub" x="20" y="126">852K ctx · PLE offload</text>
+  </g>
+
+  <!-- llama.cpp -->
+  <g transform="translate(836,352)">
+    <rect class="c-llama card" x="0" y="0" width="150" height="150" rx="12"/>
+    <text class="t-title" x="18" y="32">llama.cpp</text>
+    <text class="t-route mono" x="18" y="54">/llama</text>
+    <line class="rule" x1="18" y1="66" x2="132" y2="66"/>
+    <text class="t-sub" x="18" y="88">GGUF · GPU</text>
+    <text class="t-sub" x="18" y="108">Bonsai 2.5</text>
+    <text class="t-sub" x="18" y="126">128K–240K</text>
+  </g>
+
+  <!-- Ollama -->
+  <g transform="translate(1006,352)">
+    <rect class="c-ollama card" x="0" y="0" width="218" height="150" rx="12"/>
+    <text class="t-title" x="20" y="32">Ollama</text>
+    <text class="t-route mono" x="20" y="54">/ollama</text>
+    <line class="rule" x1="20" y1="66" x2="198" y2="66"/>
+    <text class="t-body" x="20" y="88">CPU by default</text>
+    <text class="t-sub" x="20" y="108">utility &amp; embeddings</text>
+    <text class="t-sub" x="20" y="126">--gpu when free</text>
+  </g>
+
+  <!-- ═══ Generative row ═══ -->
+  <g transform="translate(56,532)">
+    <rect class="c-comfy card" x="0" y="0" width="420" height="112" rx="12"/>
+    <text class="t-title" x="22" y="32">ComfyUI</text>
+    <text class="t-route mono" x="22" y="54">/comfy</text>
+    <line class="rule" x1="22" y1="66" x2="398" y2="66"/>
+    <text class="t-body" x="22" y="88">GPU by default · --cpu opt-in</text>
+    <text class="t-sub" x="22" y="106">FLUX · Qwen-Image · ControlNet · facefusion · 12 workflows</text>
+  </g>
+
+  <g transform="translate(500,532)">
+    <rect class="c-comfy card" x="0" y="0" width="200" height="112" rx="12" stroke-dasharray="5 4" opacity="0.75"/>
+    <text class="t-title" x="20" y="32" font-size="17">ComfyUI CPU</text>
+    <text class="t-route mono" x="20" y="54">/comfy</text>
+    <line class="rule" x1="20" y1="66" x2="180" y2="66"/>
+    <text class="t-sub" x="20" y="88">separate container ·</text>
+    <text class="t-sub" x="20" y="106">light work off GPU</text>
+  </g>
+
+  <g transform="translate(724,532)">
+    <rect class="c-vol card" x="0" y="0" width="500" height="112" rx="12"/>
+    <text class="t-kicker" x="22" y="30">MODEL SOURCES</text>
+    <text class="t-body" x="22" y="56">HuggingFace · Ollama · ComfyUI Manager</text>
+    <text class="t-sub" x="22" y="78">rig models list | init [--all|--minimal] | install &lt;source&gt; | show | remove</text>
+    <text class="t-sub" x="22" y="98">curated bundles resolved per preset, artifacts verified by SHA-256</text>
+  </g>
+
+  <!-- ═══ Volumes band ═══ -->
+  <g transform="translate(56,676)">
+    <text class="t-kicker" x="0" y="0">PERSISTENT VOLUMES — BIND MOUNTS, OUTSIDE ALL CONTAINERS</text>
+
+    <rect class="c-vol card" x="0" y="16" width="376" height="86" rx="12"/>
+    <text class="t-mono t-gold" x="20" y="44" font-size="14">$MODELS_ROOT  →  /models</text>
+    <text class="t-sub" x="20" y="66">LLM · diffusion · embeddings</text>
+    <text class="t-sub" x="20" y="84">mounted read-only into every service</text>
+
+    <rect class="c-vol card" x="396" y="16" width="376" height="86" rx="12"/>
+    <text class="t-mono t-gold" x="416" y="44" font-size="14">$DATA_ROOT  →  /data</text>
+    <text class="t-sub" x="416" y="66">inputs · outputs · logs · cache</text>
+    <text class="t-sub" x="416" y="84">workflows · custom_nodes</text>
+
+    <rect class="c-vol card" x="792" y="16" width="376" height="86" rx="12"/>
+    <text class="t-mono t-gold" x="812" y="44" font-size="14">$DOCKER_ROOT  →  /docker</text>
+    <text class="t-sub" x="812" y="66">compose · configs · presets</text>
+    <text class="t-sub" x="812" y="84">the stack definition itself</text>
+  </g>
+
+  <!-- ═══ Footer ═══ -->
+  <line class="rule" x1="56" y1="812" x2="1224" y2="812"/>
+  <g transform="translate(56,832)">
+    <text class="t-sub" x="0" y="16">Every service runs under a Docker Compose profile — nothing starts until you ask for it.</text>
+    <text class="t-dim mono" x="0" y="40" font-size="11.5">vllm · ninfer · basalt · llama · comfyui · comfyui-cpu · ollama · hf</text>
+    <image href="assets/rig-stack-mark.png" x="1122" y="-6" width="28" height="34" preserveAspectRatio="xMidYMid meet" opacity="0.6"/>
+  </g>
+</svg>
