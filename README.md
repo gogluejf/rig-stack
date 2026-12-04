@@ -53,6 +53,44 @@ No cloud. No per-token costs. Just fast, secure local inference that unleashes y
 
 ---
 
+## Field-tested configurations
+
+> Results on RTX 5090 (32 GB VRAM), single-stream throughput with greedy decoding. This project is actively evolving — configurations are validated as new models and builds are tested.
+
+| Service | Model | Container | Throughput | KV Cached |
+|---|---|---|---|---|
+| vLLM | unsloth/Qwen3.8-27B-NVFP4 | gpu | ~130 tok/s | ~170k |
+| NInfer | neroued/Qwen3.8-27B-nvfp4-NInfer | gpu | ~220 tok/s | ~240k |
+| llama.cpp | prism-ml/Ternary-Bonsai-2.5-27B-GGUF | llama | ~270 tok/s | ~240k |
+| Basalt | kaushikvira/Qwen4-35B-A3B-nvfp4-basalt | gpu | ~302 tok/s | 832K (configured) |
+
+Basalt: user-reported throughput with speculative decoding; 832K = 851,968 tokens of configured context, not a verified full-cache benchmark.
+
+**Ollama** — Gemma, Llama (CPU and GPU offload)
+
+**Coming soon**
+
+| Component | Status |
+|---|---|
+| ComfyUI | Benchmarks pending |
+| RAG API | Functional POC — planned rewrite as agentic proxy with web search and persistent LLM memory |
+
+**Test your inference**
+
+![rig test](docs/rig-test.gif)
+
+*`rig test` and `rig benchmark` validate every service in your stack — chat, vision, and more — and compile results into clean benchmark logs.*
+
+---
+
+## Benchmark
+
+![cli benchmark](docs/cli-benchmark.png)
+
+*Use `rig benchmark logs` to get the full details of your test run.*
+
+---
+
 ## What's included
 
 All services are exposed under a single Traefik gateway on port 80, or with TLS termination on port 443:
@@ -186,45 +224,6 @@ A single endpoint, multiple services. Traefik routes incoming requests to the ri
 ![architecture](docs/architecture.png)
 
 ---
-
-## Field-tested configurations
-
-> Results on RTX 5090 (32 GB VRAM), single-stream throughput with greedy decoding. This project is actively evolving — configurations are validated as new models and builds are tested.
-
-| Service | Model | Container | Throughput | KV Cached |
-|---|---|---|---|---|
-| vLLM | unsloth/Qwen3.8-27B-NVFP4 | gpu | ~130 tok/s | ~170k |
-| NInfer | neroued/Qwen3.8-27B-nvfp4-NInfer | gpu | ~220 tok/s | ~240k |
-| llama.cpp | prism-ml/Ternary-Bonsai-2.5-27B-GGUF | llama | ~270 tok/s | ~240k |
-| Basalt | kaushikvira/Qwen4-35B-A3B-nvfp4-basalt | gpu | ~302 tok/s | 832K (configured) |
-
-Basalt: user-reported throughput with speculative decoding; 832K = 851,968 tokens of configured context, not a verified full-cache benchmark.
-
-**Ollama** — Gemma, Llama (CPU and GPU offload)
-
-**Coming soon**
-
-| Component | Status |
-|---|---|
-| ComfyUI | Benchmarks pending |
-| RAG API | Functional POC — planned rewrite as agentic proxy with web search and persistent LLM memory |
-
-**Test your inference**
-
-![rig test](docs/rig-test.gif)
-
-*`rig test` and `rig benchmark` validate every service in your stack — chat, vision, and more — and compile results into clean benchmark logs.*
-
----
-
-## Benchmark
-
-![cli benchmark](docs/cli-benchmark.png)
-
-*Use `rig benchmark logs` to get the full details of your test run.*
-
----
-
 
 ## How to add a model
 
