@@ -2,9 +2,7 @@
   <img src="docs/assets/rig-stack-logo-header.png" alt="rig-stack" width="400">
 </p>
 
-# RigStack
-
-## Turn your GPU into a managed private AI cloud.
+# Turn your GPU into a managed private AI cloud.
 
 Built for developers and researchers who want production-grade local inference on NVIDIA hardware — without cloud overhead, per-token costs, or vendor lock-in.
 
