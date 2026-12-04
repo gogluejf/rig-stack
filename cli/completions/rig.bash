@@ -49,7 +49,7 @@ _rig_completions() {
 
     # ── Level 1: top-level command ────────────────────────────────────────────
     if [[ "${cword}" -eq 1 ]]; then
-        COMPREPLY=($(compgen -W "serve ninfer llama comfy ollama rag models infra status stats benchmark test --help" -- "${cur}"))
+        COMPREPLY=($(compgen -W "serve ninfer llama basalt comfy ollama rag models infra status stats benchmark test --help" -- "${cur}"))
         return
     fi
 
@@ -103,6 +103,27 @@ _rig_completions() {
     llama)
         local presets
         presets="$(_rig_presets llama 2>/dev/null)"
+        if [[ "${cword}" -eq 2 ]]; then
+            COMPREPLY=($(compgen -W "${presets} start stop logs preset --help" -- "${cur}"))
+            return
+        fi
+        case "${sub}" in
+            preset)
+                if [[ "${cword}" -eq 3 ]]; then
+                    COMPREPLY=($(compgen -W "list set show" -- "${cur}"))
+                elif [[ "${cword}" -eq 4 && ( "${words[3]}" == "set" || "${words[3]}" == "show" ) ]]; then
+                    COMPREPLY=($(compgen -W "${presets}" -- "${cur}"))
+                fi
+                ;;
+            start)
+                [[ "${cword}" -eq 3 ]] && COMPREPLY=($(compgen -W "${presets}" -- "${cur}"))
+                ;;
+        esac
+        ;;
+
+    basalt)
+        local presets
+        presets="$(_rig_presets basalt 2>/dev/null)"
         if [[ "${cword}" -eq 2 ]]; then
             COMPREPLY=($(compgen -W "${presets} start stop logs preset --help" -- "${cur}"))
             return

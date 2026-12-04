@@ -5,7 +5,7 @@
 
 # _service — returns the canonical service names.
 _service() {
-    printf '%s\n' "vllm" "ninfer" "llama" "ollama" "rag" "comfyui"
+    printf '%s\n' "vllm" "ninfer" "llama" "basalt" "ollama" "rag" "comfyui"
 }
 
 # _service_avail — returns services currently running/callable.
@@ -41,6 +41,7 @@ _container_avail() {
     case "${1:-}" in
         vllm)    printf '%s\n' "rig-vllm" ;;
         llama)   printf '%s\n' "rig-llama" ;;
+        basalt)  printf '%s\n' "rig-basalt" ;;
         ninfer)  printf '%s\n' "rig-ninfer" ;;
         ollama)  printf '%s\n' "rig-ollama" ;;
         rag)     printf '%s\n' "rig-rag-api" ;;
@@ -69,7 +70,7 @@ _container_build() {
     case "${container}" in
         rig-ninfer)      echo "specialized" ;;
         rig-comfyui-cpu) echo "cpu" ;;
-        rig-vllm|rig-comfyui|rig-llama) echo "gpu" ;;
+        rig-vllm|rig-comfyui|rig-llama|rig-basalt) echo "gpu" ;;
         *)               echo "-" ;;
     esac
 }
@@ -81,7 +82,7 @@ _container_runtime() {
     [[ -n "${container}" ]] || { echo "-"; return 0; }
 
     case "${1:-}" in
-        vllm|ninfer|llama) echo "gpu" ;;
+        vllm|ninfer|llama|basalt) echo "gpu" ;;
         ollama)
             if [[ "$(container_runtime_name "${container}")" == "nvidia" ]]; then
                 echo "gpu"
@@ -113,6 +114,7 @@ _endpoint() {
         vllm)    echo "/vllm/v1" ;;
         ninfer)  echo "/ninfer/v1" ;;
         llama)   echo "/llama/v1" ;;
+        basalt)  echo "/basalt/v1" ;;
         ollama)  echo "/ollama/v1" ;;
         rag)     echo "/rag/v1" ;;
         comfyui) echo "/comfy" ;;
@@ -175,7 +177,7 @@ except Exception:
 _model_avail() {
     local container
     case "${1:-}" in
-        vllm|ninfer|llama|ollama|rag)
+        vllm|ninfer|llama|basalt|ollama|rag)
             # OpenAI-compatible /models; endpoint comes from _endpoint.
             curl -sf "$(_avail_proxy_base)$(_endpoint "${1}")/models" 2>/dev/null \
                 | _avail_json_model_ids | sed '/^$/d' || true

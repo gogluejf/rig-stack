@@ -173,6 +173,7 @@ _serve_start() {
 
     _stop_ninfer_container
     _stop_llama_container
+    _stop_basalt_container
     set_active_preset "vllm" "${preset_file}"
 
     if container_running "rig-vllm"; then

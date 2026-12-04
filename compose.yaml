@@ -1,7 +1,7 @@
 # rig-stack — Docker Compose
 #
 # All services are profile-gated. Only what you start runs.
-# Profiles: vllm, ninfer, llama, comfyui, comfyui-cpu, ollama, rag, observability, hf
+# Profiles: vllm, ninfer, llama, basalt, comfyui, comfyui-cpu, ollama, rag, observability, hf
 #
 # Traefik always runs as the unified gateway.
 #
@@ -161,6 +161,45 @@ services:
       timeout: 10s
       retries: 5
       start_period: 90s
+
+  # ── Basalt (Qwen4-35B-A3B NVFP4 / sm_120, PLE offloaded to host RAM) ─────
+  basalt:
+    build:
+      context: ./services/basalt
+      dockerfile: Dockerfile
+    image: rig-basalt:latest
+    container_name: rig-basalt
+    profiles: [basalt]
+    restart: unless-stopped
+    <<: *gpu-runtime
+    ipc: host
+    shm_size: '32gb'
+    ulimits:
+      memlock: -1
+      stack: 67108864
+    ports:
+      - "127.0.0.1:${BASALT_PORT:-8084}:8080"
+    env_file:
+      - .env
+    volumes:
+      - ./.preset.active.basalt:/preset/basalt.sh:ro
+      - ${MODELS_ROOT}:/models:ro
+      - ${DATA_ROOT}/logs/basalt:/data
+    networks:
+      - rig-net
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.basalt.rule=PathPrefix(`/basalt`)"
+      - "traefik.http.middlewares.basalt-strip.stripprefix.prefixes=/basalt"
+      - "traefik.http.routers.basalt.middlewares=basalt-strip"
+      - "traefik.http.services.basalt.loadbalancer.server.port=8080"
+    logging: *default-logging
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8080/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 180s
 
   # ── ComfyUI (Blackwell/sm_120) ────────────────────────────────────────────
   comfyui:

@@ -346,6 +346,8 @@ _models_init() {
 
     extra_hf() {
         echo -e "\n${BOLD}── HF models (additional) ────────────────────────${RESET}"
+        _install hf kaushikvira/Qwen4-35B-A3B-nvfp4-basalt Qwen4-35B-A3B-NVFP4.basalt
+        _install hf kaushikvira/Qwen4-35B-A3B-nvfp4-basalt qwen4exp-40x256.prof
         _install hf unsloth/Qwen3.6-27B-NVFP4
         _install hf Lorbus/Qwen3.6-27B-int4-AutoRound
         _install hf palmfuture/Qwen3.6-35B-A3B-GPTQ-Int4

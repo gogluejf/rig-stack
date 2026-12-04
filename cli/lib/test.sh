@@ -39,9 +39,9 @@ cmd_test() {
                 _test_help
                 return 0
                 ;;
-            --vllm|--ninfer|--llama|--ollama|--rag)
+            --vllm|--ninfer|--llama|--basalt|--ollama|--rag)
                 if [[ ${service_count} -gt 0 ]]; then
-                    echo -e "${RED}Choose one service flag only: --vllm | --ninfer | --llama | --ollama | --rag${RESET}"
+                    echo -e "${RED}Choose one service flag only: --vllm | --ninfer | --llama | --basalt | --ollama | --rag${RESET}"
                     return 1
                 fi
                 service="${1#--}"
@@ -73,13 +73,13 @@ cmd_test() {
     if [[ ${service_count} -eq 0 ]]; then
         local backend
         local -a primary=()
-        for backend in vllm ninfer llama; do
+        for backend in vllm ninfer llama basalt; do
             [[ -n "$(_container_running "$backend" 2>/dev/null || true)" ]] && primary+=("$backend")
         done
         if [[ ${#primary[@]} -eq 1 ]]; then
             service="${primary[0]}"
         elif [[ ${#primary[@]} -gt 1 ]]; then
-            echo "Multiple primary backends running; select --vllm, --ninfer, or --llama." >&2
+            echo "Multiple primary backends running; select --vllm, --ninfer, --llama, or --basalt." >&2
             return 1
         fi
     fi

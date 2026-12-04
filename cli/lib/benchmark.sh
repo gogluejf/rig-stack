@@ -99,7 +99,7 @@ cmd_benchmark() {
     # Normalize service alias and verify it is available
     if [[ -n "${service}" ]]; then
         case "${service}" in
-            vllm|ninfer|llama|ollama|rag|comfyui) ;;
+            vllm|ninfer|llama|basalt|ollama|rag|comfyui) ;;
             *)
                 echo -e "${RED}Unknown service: ${service}${RESET}"; return 1
                 ;;

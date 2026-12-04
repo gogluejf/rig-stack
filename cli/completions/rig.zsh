@@ -50,6 +50,7 @@ _rig_commands() {
         'serve:Start vLLM inference server'
         'ninfer:Manage RTX 5090 NInfer serving'
         'llama:Manage llama.cpp GGUF serving'
+        'basalt:Manage Basalt Qwen4 NVFP4 serving'
         'comfy:Manage ComfyUI image generation'
         'ollama:Manage Ollama (local models)'
         'rag:Manage RAG API and Qdrant'
@@ -157,7 +158,7 @@ _rig_benchmark() {
 
     if [[ "${words[2]}" == "logs" ]]; then
         if [[ "${words[CURRENT-1]}" == "--service" ]]; then
-            _values 'service' vllm ninfer llama ollama rag
+            _values 'service' vllm ninfer llama basalt ollama rag
         else
             _values 'logs flags' '--service[Filter log by service name]'
         fi
@@ -272,6 +273,37 @@ _rig_llama() {
                 _describe 'preset subcommand' preset_subcmds
             elif [[ "${words[2]}" == "set" || "${words[2]}" == "show" ]]; then
                 _rig_complete_presets llama
+            fi
+        fi
+        ;;
+    esac
+}
+
+_rig_basalt() {
+    local -a subcmds=(
+        'start:Start Basalt with a preset'
+        'stop:Stop Basalt'
+        'logs:Follow Basalt logs'
+        'preset:Manage Basalt presets'
+    )
+    _arguments -C \
+        '--help[Show help]' \
+        '1: :->arg1' \
+        '*:: :->args'
+    case "${state}" in
+    arg1)
+        _describe 'subcommand' subcmds
+        _rig_complete_presets basalt
+        ;;
+    args)
+        if [[ "${words[1]}" == "start" ]]; then
+            _rig_complete_presets basalt
+        elif [[ "${words[1]}" == "preset" ]]; then
+            local -a preset_subcmds=('list:List presets' 'set:Set active preset' 'show:Show preset')
+            if (( CURRENT == 3 )); then
+                _describe 'preset subcommand' preset_subcmds
+            elif [[ "${words[2]}" == "set" || "${words[2]}" == "show" ]]; then
+                _rig_complete_presets basalt
             fi
         fi
         ;;
@@ -488,6 +520,7 @@ _rig() {
         serve)   _rig_serve ;;
         ninfer)  _rig_ninfer ;;
         llama)   _rig_llama ;;
+        basalt)  _rig_basalt ;;
         comfy)   _rig_comfy ;;
         ollama)  _rig_ollama ;;
         rag)     _rig_rag ;;

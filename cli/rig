@@ -24,6 +24,7 @@ source "${CLI_DIR}/lib/infra.sh"
 source "${CLI_DIR}/lib/vllm.sh"
 source "${CLI_DIR}/lib/ninfer.sh"
 source "${CLI_DIR}/lib/llama.sh"
+source "${CLI_DIR}/lib/basalt.sh"
 source "${CLI_DIR}/lib/comfy.sh"
 source "${CLI_DIR}/lib/ollama.sh"
 source "${CLI_DIR}/lib/rag.sh"
@@ -83,6 +84,10 @@ print_help() {
     _help_cmd_row "" "" "stop | logs | build" "stop | logs | build" "stop, follow logs, or build the image"
     _help_cmd_row "" "" "preset list|set|show" "preset list|set|show" "manage llama.cpp presets"
     echo ""
+    _help_cmd_row "${BOLD}basalt${RESET}" "basalt" "[start] [<preset>]" "[start] [<preset>]" "start Basalt (Qwen4 NVFP4 / long-context)"
+    _help_cmd_row "" "" "stop | logs" "stop | logs" "stop Basalt or follow its logs"
+    _help_cmd_row "" "" "preset list|set|show" "preset list|set|show" "manage Basalt presets"
+    echo ""
     _help_cmd_row "${BOLD}comfy${RESET}" "comfy" "${DIM}[start]${RESET} ${YELLOW_SOFT}[--cpu]${RESET}" "[start] [--cpu]" "start ComfyUI in GPU or CPU mode"
     _help_cmd_row "" "" "${DIM}stop | logs${RESET}" "stop | logs" "stop ComfyUI or follow its logs"
     _help_cmd_row "" "" "${DIM}list${RESET}" "list" "list installed Comfy models"
@@ -137,6 +142,7 @@ case "${COMMAND}" in
     serve)      cmd_serve "$@" ;;
     ninfer)     cmd_ninfer "$@" ;;
     llama)      cmd_llama "$@" ;;
+    basalt)     cmd_basalt "$@" ;;
     comfy)      cmd_comfy "$@" ;;
     ollama)     cmd_ollama "$@" ;;
     rag)        cmd_rag "$@" ;;

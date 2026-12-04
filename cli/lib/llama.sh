@@ -120,6 +120,7 @@ _llama_start() {
     # Free the shared GPU and /inference route, same as vLLM/NInfer do.
     _stop_vllm_containers
     _stop_ninfer_container
+    _stop_basalt_container
     if ! docker image inspect rig-llama:latest >/dev/null 2>&1; then
         echo -e "${CYAN}Building llama.cpp image for first use...${RESET}"
         echo -e "${DIM}This one-time CUDA build can take a while.${RESET}"

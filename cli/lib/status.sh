@@ -416,14 +416,15 @@ _status_plain_state() {
 }
 
 _status_summary() {
-    local vllm_container ninfer_container llama_container comfy_container
-    local vllm_state ninfer_state llama_state comfy_state ollama_state rag_state qdrant_state langfuse_state postgres_state traefik_state hf_state
-    local vllm_model="" ninfer_model="" llama_model="" ollama_model=""
+    local vllm_container ninfer_container llama_container basalt_container comfy_container
+    local vllm_state ninfer_state llama_state basalt_state comfy_state ollama_state rag_state qdrant_state langfuse_state postgres_state traefik_state hf_state
+    local vllm_model="" ninfer_model="" llama_model="" basalt_model="" ollama_model=""
     local gpu_util="-" gpu_temp="-" cpu_util="-" cpu_temp="-"
     # Memory variables now hold key=value pairs
     local vllm_vram="-" vllm_dram="-"
     local ninfer_vram="-" ninfer_dram="-"
     local llama_vram="-" llama_dram="-"
+    local basalt_vram="-" basalt_dram="-"
     local comfy_vram="-" comfy_dram="-"
     local ollama_vram="-" ollama_dram="-"
     local rag_vram="-" rag_dram="-"
@@ -436,11 +437,13 @@ _status_summary() {
     vllm_container="$(_status_vllm_container 2>/dev/null || true)"
     ninfer_container="$(_container_running ninfer 2>/dev/null || true)"
     llama_container="$(_container_running llama 2>/dev/null || true)"
+    basalt_container="$(_container_running basalt 2>/dev/null || true)"
     comfy_container="$(_status_comfy_container 2>/dev/null || true)"
 
     vllm_state="$(_status_state "${vllm_container}")"
     ninfer_state="$(_status_state "${ninfer_container}")"
     llama_state="$(_status_state "${llama_container}")"
+    basalt_state="$(_status_state "${basalt_container}")"
     comfy_state="$(_status_state "${comfy_container}")"
     ollama_state="$(_status_state "rig-ollama")"
     rag_state="$(_status_state "rig-rag-api")"
@@ -464,6 +467,11 @@ _status_summary() {
         llama_model="$(_status_primary_model_for "llama")"
     fi
     [[ -n "${llama_model}" ]] || llama_model="-"
+
+    if [[ "${basalt_state}" == "running" ]]; then
+        basalt_model="$(_status_primary_model_for "basalt")"
+    fi
+    [[ -n "${basalt_model}" ]] || basalt_model="-"
 
     if [[ "${ollama_state}" == "running" ]]; then
         ollama_model="$(_status_ollama_warm_models)"
@@ -496,6 +504,14 @@ _status_summary() {
             dram) llama_dram="${val}" ;;
         esac
     done < <(_status_memory_for "${llama_container}" "$(_service_runtime "llama")")
+
+    # Parse basalt memory
+    while IFS='=' read -r key val; do
+        case "${key}" in
+            vram) basalt_vram="${val}" ;;
+            dram) basalt_dram="${val}" ;;
+        esac
+    done < <(_status_memory_for "${basalt_container}" "$(_service_runtime "basalt")")
 
     # Parse comfy memory
     while IFS='=' read -r key val; do
@@ -621,6 +637,15 @@ _status_summary() {
         "$(_status_field 12 "$(_status_value_if_running "${llama_state}" "${llama_vram}")")" \
         "$(_status_field 12 "$(_status_value_if_running "${llama_state}" "${llama_dram}")")" \
         "$(_status_icon "${llama_state}")" "$(_status_label "${llama_state}")"
+    printf "  %b %b %b %b %b %b %b %b %b\n" \
+        "$(_status_field 12 "basalt")" \
+        "$(_status_field 24 "$(_status_value_if_running "${basalt_state}" "${basalt_model}")")" \
+        "$(_status_field 8  "$(_status_value_if_running "${basalt_state}" "$(_service_runtime "basalt")")")" \
+        "$(_status_field 8  "$(_status_value_if_running "${basalt_state}" "$(_container_build "basalt")")")" \
+        "$(_status_field 16 "$(_status_value_if_running "${basalt_state}" "$(_endpoint "basalt")")")" \
+        "$(_status_field 12 "$(_status_value_if_running "${basalt_state}" "${basalt_vram}")")" \
+        "$(_status_field 12 "$(_status_value_if_running "${basalt_state}" "${basalt_dram}")")" \
+        "$(_status_icon "${basalt_state}")" "$(_status_label "${basalt_state}")"
     printf "  %b %b %b %b %b %b %b %b %b\n" \
         "$(_status_field 12 "ollama")" \
         "$(_status_field 24 "$(_status_value_if_running "${ollama_state}" "${ollama_model}")")" \

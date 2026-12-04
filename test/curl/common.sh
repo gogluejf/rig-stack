@@ -25,7 +25,7 @@ load_env
 require_service() {
   local service="${1:-}"
   case "${service}" in
-    vllm|ninfer|llama|ollama|rag) ;;
+    vllm|ninfer|llama|basalt|ollama|rag) ;;
     *)
       printf >&2 '%bUnknown service: "%s". Valid values: vllm, ninfer, llama, ollama, rag%b\n' \
         "${RED}" "${service}" "${RESET}"

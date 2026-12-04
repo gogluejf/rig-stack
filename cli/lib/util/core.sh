@@ -72,3 +72,8 @@ rig_compose() {
 _stop_llama_container() {
     rig_compose --profile llama stop llama
 }
+
+# Stop Basalt without changing preset state.
+_stop_basalt_container() {
+    rig_compose --profile basalt stop basalt 2>/dev/null || true
+}
