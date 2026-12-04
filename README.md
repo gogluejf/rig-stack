@@ -72,7 +72,7 @@ Basalt: user-reported throughput with speculative decoding; 832K = 851,968 token
 
 ![rig test](docs/rig-test.gif)
 
-*`rig test` and `rig benchmark` validate every service in your stack — chat, vision, and more — and compile results into clean benchmark logs.*
+*Run `rig test` for quick checks and `rig benchmark` to measure completion speed across text and vision tasks. Both validate your inference stack; benchmark logs compile the results.*
 
 ---
 
@@ -80,7 +80,7 @@ Basalt: user-reported throughput with speculative decoding; 832K = 851,968 token
 
 ![cli benchmark](docs/cli-benchmark.png)
 
-*Use `rig benchmark logs` to get the full details of your test run.*
+*Use `rig benchmark logs` to compare recent runs, view performance summaries, and track improvements across benchmark runs.*
 
 ---
 
