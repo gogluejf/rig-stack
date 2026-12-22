@@ -317,6 +317,8 @@ _models_init() {
         _install hf prism-ml/Ternary-Bonsai-2.5-27B-GGUF Ternary-Bonsai-2.5-27B-mmproj-Q8_0.gguf
         _install hf neroued/Qwen3.8-27B-nvfp4-NInfer qwen3_8_27b_nvfp4.ninfer
         _install hf unsloth/Qwen3.8-27B-NVFP4
+        _install hf meta-models/Muse-Glimmer-1.5-30B-NVFP4
+        _install hf meta-models/Muse-Glimmer-1.5-30B-NVFP4-assistant
         _install hf sakamakismile/Qwen3.6-35B-A3B-NVFP4
         _install hf sakamakismile/Huihui-gemma-4-31B-it-abliterated-v2-NVFP4
 
