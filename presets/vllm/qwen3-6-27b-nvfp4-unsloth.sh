@@ -14,12 +14,13 @@ VLLM_ARGS=(
   --tool-call-parser qwen3_coder
   --reasoning-parser qwen3
   --tensor-parallel-size 1
-  --max-model-len 170000
+  --max-model-len 150000
   --max-num-seqs 1
   --max-num-batched-tokens 4096
   --kv-cache-dtype fp8
   --enable-prefix-caching
-  --gpu-memory-utilization 0.984
+  --gpu-memory-utilization 0.97
+  --kv-cache-memory=6200000000
   --max-cudagraph-capture-size 32
   --dtype auto
   --trust-remote-code
