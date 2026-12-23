@@ -10,7 +10,7 @@ cmd_comfy() {
             echo -e "  rig comfy ${BOLD}[start]${RESET} ${YELLOW_SOFT}[--cpu]${RESET} ${YELLOW_SOFT}[--reserved-vram <GB>]${RESET} ${YELLOW_SOFT}[--reserved-current-use]${RESET}"
             echo -e "                              ${DIM}start ComfyUI (default: GPU)${RESET}"
             echo -e "    ${YELLOW_SOFT}--cpu${RESET}                            ${DIM}use CPU mode${RESET}"
-            echo -e "    ${YELLOW_SOFT}--reserved-vram <GB>${RESET}         ${DIM}reserve N GB VRAM for ComfyUI${RESET}"
+            echo -e "    ${YELLOW_SOFT}--reserved-vram <GB>${RESET}         ${DIM}leave N GB VRAM for other applications${RESET}"
             echo -e "    ${YELLOW_SOFT}--reserved-current-use${RESET}       ${DIM}auto-reserve current GPU usage + 200 MB headroom${RESET}"
             echo ""
             echo -e "  rig comfy ${BOLD}stop${RESET}                     ${DIM}stop ComfyUI${RESET}"
@@ -93,6 +93,15 @@ _comfy_start() {
         prev="${arg}"
     done
 
+    if [[ "${prev}" == "--reserved-vram" ]]; then
+        echo "Missing value for --reserved-vram (expected non-negative GB)." >&2
+        return 1
+    fi
+    if [[ -n "${reserve_vram}" && ! "${reserve_vram}" =~ ^[0-9]+([.][0-9]+)?$ ]]; then
+        echo "Invalid --reserved-vram: expected non-negative GB." >&2
+        return 1
+    fi
+
     require_docker
 
     local profile="comfyui"
@@ -125,10 +134,10 @@ _comfy_start() {
 
     echo -e "${CYAN}Starting ${profile}...${RESET}"
     if [[ -n "${reserve_vram}" ]]; then
-        COMFY_RESERVE_VRAM="${reserve_vram}" rig_compose --profile "${profile}" up -d
+        COMFY_RESERVE_VRAM="${reserve_vram}" rig_compose --profile "${profile}" up -d "${profile}"
         echo -e "  VRAM reserve: ${reserve_vram} GB"
     else
-        rig_compose --profile "${profile}" up -d
+        rig_compose --profile "${profile}" up -d "${profile}"
     fi
     echo -e "${GREEN}✓  ComfyUI running${RESET}"
     echo -e "  Endpoint : $(_avail_proxy_base)/comfy"

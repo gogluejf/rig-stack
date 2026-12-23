@@ -1,96 +1,34 @@
-# rig-stack — vLLM GPU container (Blackwell / sm_120)
-#
-# WHY THIS EXISTS:
-#   The RTX 5090 uses NVIDIA Blackwell architecture (compute capability sm_120).
-#   Standard CUDA 12.x does not compile kernels for sm_120. PyTorch stable
-#   (as of early 2026) ships without sm_120 support. Running stable vLLM on
-#   an RTX 5090 falls back to unoptimised paths — 40-60% slower than native.
-#
-#   This Dockerfile pins the exact stack confirmed working on Blackwell:
-#     - PyTorch nightly: torch 2.10.0.dev (cu130)
-#     - CUDA: 13.x runtime (cu130)
-#     - cuDNN: 9.1.5.01 (91501)
-#     - vLLM: built from latest main branch
-#
-#   Result: native sm_120 GEMM kernels, FlashAttention-3 on Blackwell,
-#   full throughput on the RTX 5090.
-#
-# REBUILD: `rig presets rebuild vllm` or `scripts/setup/04-build-gpu-images.sh`
-# Expected build time: 20-40 minutes (compiles CUDA extensions).
+# rig-stack vLLM — official RTX 5090 Muse recipe stack.
+# Image digest pins the recipe used by willyb23/Muse-Glimmer-1.5-30B-RTX-5090-vLLM.
+# Apply both recipe patches (0001: Muse Glimmer PR #75696, 0002: JSON schema fix).
+# Also wire Muse's input embeddings to its existing NVFP4 embedding loader.
+# The shared rig-vllm tag is also used by other model presets; validate them
+# after switching bases. No custom CUDA/PyTorch compilation is performed here.
+FROM vllm/vllm-openai@sha256:1e677792c92d1d34b53a2c26da904c039db035924cb5e36e41a158128c0f2c46
 
-# Step 1: PyTorch nightly base with CUDA 13.x
-FROM nvidia/cuda:13.0.0-devel-ubuntu24.04
-
-ENV DEBIAN_FRONTEND=noninteractive
-ENV PYTHONUNBUFFERED=1
-ENV CUDA_HOME=/usr/local/cuda
+USER root
 ENV PIP_BREAK_SYSTEM_PACKAGES=1
 ENV PIP_ROOT_USER_ACTION=ignore
-
-RUN apt-get update && apt-get install -y --allow-change-held-packages --no-install-recommends \
-    python3.12 \
-    python3.12-dev \
-    python3-pip \
-    python3.12-venv \
-    git \
-    curl \
-    wget \
-    ninja-build \
-    build-essential \
-    libnccl2 \
-    libnccl-dev \
-    && rm -rf /var/lib/apt/lists/*
-
-RUN ln -sf /usr/bin/python3.12 /usr/bin/python3 && \
-    ln -sf /usr/bin/python3.12 /usr/bin/python
-
-# Step 2: Install PyTorch stable cu130 — confirmed working on Blackwell/sm_120
-# Pin: torch 2.10.0+cu130, cuDNN 9.1.5.01
-# Source: baremetal RTX 5090 setup (driver 580.126.09, host CUDA 12.8 irrelevant in container)
-RUN pip3 install --no-cache-dir \
-    torch==2.10.0+cu130 \
-    torchvision \
-    torchaudio \
-    --index-url https://download.pytorch.org/whl/cu130
-
-# Step 3: Install vLLM nightly (Blackwell / CUDA 13)
-ENV TORCH_CUDA_ARCH_LIST="8.0 8.6 8.9 9.0 12.0"
-ENV VLLM_INSTALL_PUNICA_KERNELS=1
 ENV HF_HOME=/root/.cache/huggingface
-ENV VLLM_WORKER_MULTIPROC_METHOD=spawn
-ENV UV_BREAK_SYSTEM_PACKAGES=1
-
-RUN pip3 install --no-cache-dir \
-    packaging \
-    setuptools \
-    wheel \
-    ninja \
-    uv
-
-RUN uv pip install \
-    --system \
-    --pre \
-    --upgrade \
-    vllm \
-    --extra-index-url https://wheels.vllm.ai/nightly/cu130
-
-# Keep pinned for Qwen compatibility
-RUN pip3 install --no-cache-dir "transformers==5.5.0"
-
-# Verify install
-RUN python3 - <<'PY'
-import importlib.metadata
-import torch
-import transformers
-import vllm
-
-print("Torch:", torch.__version__)
-print("CUDA:", torch.version.cuda)
-print("vLLM:", importlib.metadata.version("vllm"))
-print("Transformers:", transformers.__version__)
-PY
+COPY patches /tmp/patches
+RUN set -eux; \
+    python3 -m pip install --no-cache-dir 'patch>=1.0'; \
+    site="$(python3 -c 'import importlib.util; s=importlib.util.find_spec("vllm").submodule_search_locations[0]; print(s[:s.rfind("/vllm")])')"; \
+    cd "$site"; \
+    for patch in /tmp/patches/*.patch; do \
+        patch -p1 --fuzz=0 --no-backup-if-mismatch < "$patch"; \
+    done; \
+    python3 /tmp/patches/wire_muse_embedding.py; \
+    python3 -m compileall -q \
+        vllm/model_executor/models/muse_glimmer.py \
+        vllm/reasoning/muse_glimmer_reasoning_parser.py \
+        vllm/v1/structured_output/__init__.py; \
+    rm -rf /tmp/patches; \
+    python3 -m pip check > /tmp/rig-vllm-dependencies.txt 2>&1 || \
+        echo 'WARNING: upstream image has pip dependency warnings; see /tmp/rig-vllm-dependencies.txt'; \
+    cat /tmp/rig-vllm-dependencies.txt
 
 COPY entrypoint.sh /usr/local/bin/entrypoint-vllm.sh
 RUN chmod +x /usr/local/bin/entrypoint-vllm.sh
-
+USER vllm
 ENTRYPOINT ["/usr/local/bin/entrypoint-vllm.sh"]

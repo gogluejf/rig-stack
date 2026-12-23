@@ -331,7 +331,7 @@ _rig_comfy() {
         if [[ "${words[1]}" == "start" || "${words[1]}" == "--cpu" || "${words[1]}" == "--reserved-vram" || "${words[1]}" == "--reserved-current-use" ]]; then
             _arguments \
                 '--cpu[Use CPU-only container]' \
-                '--reserved-vram[Reserve N GB VRAM for ComfyUI]:GB:' \
+                '--reserved-vram[Leave N GB VRAM for other applications]:GB:' \
                 '--reserved-current-use[Auto-reserve current GPU usage + 200 MB headroom]'
         fi
         ;;

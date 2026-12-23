@@ -55,7 +55,9 @@ services:
     image: rig-vllm:latest
     container_name: rig-vllm
     profiles: [vllm]
-    restart: unless-stopped
+    restart: "no"
+    # Allow compilation and temporary buffers alongside model loading.
+    mem_limit: ${VLLM_MEM_LIMIT:-48g}
     <<: *gpu-runtime
     shm_size: '16gb'
     ports:
@@ -211,6 +213,10 @@ services:
     profiles: [comfyui]
     restart: unless-stopped
     <<: *gpu-runtime
+    environment:
+      - NVIDIA_VISIBLE_DEVICES=all
+      - NVIDIA_DRIVER_CAPABILITIES=compute,utility
+      - COMFY_RESERVE_VRAM=${COMFY_RESERVE_VRAM:-}
     env_file:
       - .env
     volumes:
@@ -239,6 +245,8 @@ services:
     container_name: rig-comfyui-cpu
     profiles: [comfyui-cpu]
     restart: unless-stopped
+    environment:
+      - COMFY_RESERVE_VRAM=${COMFY_RESERVE_VRAM:-}
     env_file:
       - .env
     volumes:

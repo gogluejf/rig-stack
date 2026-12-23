@@ -1,0 +1,55 @@
+--- a/vllm/reasoning/muse_glimmer_reasoning_parser.py
++++ b/vllm/reasoning/muse_glimmer_reasoning_parser.py
+@@ -3,8 +3,39 @@
+ 
+ """Compatibility entry point for the Muse Glimmer reasoning parser."""
+ 
++from collections.abc import Iterable, Sequence
++
+ from vllm.reasoning.muse_reasoning_parser import MuseReasoningParser
+ 
+ 
+ class MuseGlimmerReasoningParser(MuseReasoningParser):
+     _glimmer_compat = True
++
++
++class MuseGlimmerGrammarGate(MuseGlimmerReasoningParser):
++    """When a JSON schema (or any other grammar) starts to apply: at the first token of the answer.
++
++    The parser above reports the end of reasoning only when a TOOL channel opens, because it hands `to=user` text out
++    itself. Structured output asks the same question to know when to switch the grammar on, so for a plain answer the
++    grammar never applied. This class answers that question only (StructuredOutputManager._get_reasoner uses it):
++    reasoning is over once the header `to=user<|message|>` has been written.
++    """
++
++    _HEADER_IDS = 12  # more tokens than the header can have
++
++    def is_reasoning_end(self, input_ids: Sequence[int]) -> bool:
++        return False  # asked about the prompt only: the model always opens its own channels
++
++    def is_reasoning_end_streaming(
++        self, input_ids: Sequence[int], delta_ids: Iterable[int]
++    ) -> bool:
++        message_id = self.vocab.get("<|message|>")
++        if message_id not in tuple(delta_ids):
++            return False
++        n = len(input_ids)
++        tail = [input_ids[i] for i in range(max(0, n - self._HEADER_IDS), n)]
++        text = self.model_tokenizer.decode(tail, skip_special_tokens=False)
++        return text.rstrip().endswith("to=user<|message|>")
++
++
++MuseGlimmerReasoningParser.grammar_gate_cls = MuseGlimmerGrammarGate
+--- a/vllm/v1/structured_output/__init__.py
++++ b/vllm/v1/structured_output/__init__.py
+@@ -122,7 +122,9 @@
+             # Lazily build the request-local parser so the structured-output
+             # gate observes the same template kwargs used by the frontend.
+             parser_kwargs = structured_req.reasoning_parser_kwargs or {}
+-            structured_req.reasoner = self.reasoner_cls(
++            # A parser may name a class that only decides when a grammar starts.
++            gate_cls = getattr(self.reasoner_cls, "grammar_gate_cls", None)
++            structured_req.reasoner = (gate_cls or self.reasoner_cls)(
+                 tokenizer=self.tokenizer,
+                 **parser_kwargs,
+             )

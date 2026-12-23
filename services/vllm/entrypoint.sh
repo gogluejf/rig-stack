@@ -1,10 +1,5 @@
 #!/usr/bin/env bash
-
-# Shared vLLM startup script.
-# Sources /preset/vllm.sh (bind-mounted at runtime from .preset.active.vllm),
-# which defines VLLM_ARGS as a bash array.
-
+# Shared preset entrypoint. No model loading or kernel JIT during installation.
 set -euo pipefail
-
 source /preset/vllm.sh
 exec "${VLLM_ARGS[@]}"
