@@ -67,6 +67,7 @@ A single endpoint, multiple services. Traefik routes incoming requests to the ri
 | llama.cpp | prism-ml/Ternary-Bonsai-2.5-27B-GGUF | llama | ~270 tok/s | ~240k |
 | NInfer | neroued/Qwen3.8-27B-nvfp4-NInfer | gpu | ~220 tok/s | ~240k |
 | vLLM | unsloth/Qwen3.8-27B-NVFP4 | gpu | ~130 tok/s | ~170k |
+| vLLM | meta-models/Muse-Glimmer-1.5-30B-NVFP4 | gpu | ~160 tok/s | 1M |
 
 Basalt: user-reported throughput with speculative decoding; 832K = 851,968 tokens of configured context, not a verified full-cache benchmark.
 
